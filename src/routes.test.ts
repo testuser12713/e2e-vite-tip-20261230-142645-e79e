@@ -1,6 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
-import { navigate, ROUTES, startRedirects, useRoute, type RouteId } from './routes.ts'
+import { navigate, PrerenderedRoute, ROUTES, startRedirects, useRoute, type RouteId } from './routes.ts'
 
 let stopRedirects: (() => void) | undefined
 
@@ -146,5 +148,18 @@ describe('navigate', () => {
 
     expect(shownAddress()).toBe(address)
     expect(window.history.length).toBe(entries)
+  })
+})
+
+describe('rendering without a browser', () => {
+  it.each(Object.keys(ROUTES) as RouteId[])('uses the given route %s, not the address', (route) => {
+    window.history.replaceState(null, '', route === 'imprint' ? '/datenschutz' : '/impressum')
+    const ShownRoute = () => useRoute()
+
+    const html = renderToString(
+      createElement(PrerenderedRoute, { value: route }, createElement(ShownRoute)),
+    )
+
+    expect(html).toBe(route)
   })
 })

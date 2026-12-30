@@ -36,11 +36,22 @@ npm run build
 
 Der Befehl prüft zuerst die Typen und schreibt dann die fertigen Dateien nach `dist`. Diesen Ordner kann jeder Webserver für statische Dateien ausliefern, und zwar im Wurzelverzeichnis der Domain, weil die Pfade mit `/` beginnen.
 
-Für die direkten Adressen `/impressum` und `/datenschutz` braucht der Webserver eine Regel, weil es in `dist` keine Dateien unter diesen Pfaden gibt: Jeden Pfad, zu dem er keine Datei findet, muss er mit dem Inhalt von `dist/index.html` beantworten. Fehlt die Regel, funktionieren zwar die Links innerhalb der App, beim direkten Öffnen und beim Neuladen einer solchen Adresse meldet der Webserver aber einen Fehler. Die Adresse muss dabei unverändert bleiben, denn an ihr erkennt die App, welche Seite sie zeigen soll. Einzurichten ist also ein internes Umschreiben (Rewrite) und keine Weiterleitung auf eine andere Adresse.
+Jede Seite entsteht dabei als eigenes HTML-Dokument, in dem Titel und Inhalt schon stehen. Sie lässt sich deshalb direkt öffnen und neu laden und ist auch ohne JavaScript lesbar; nur zum Rechnen und Merken braucht es JavaScript.
 
-Zum Ansehen des Builds auf dem eigenen Rechner genügt `npx vite preview`. Ein Doppelklick auf `dist/index.html` zeigt eine leere Seite, da Browser JavaScript-Module nicht über `file://` laden.
+| Datei in `dist` | Inhalt |
+| --- | --- |
+| `index.html` | Rechner mit den Startwerten |
+| `impressum/index.html` | Impressum |
+| `datenschutz/index.html` | Datenschutzerklärung |
+| `404.html` | Rechner, für unbekannte Adressen |
 
-In `dist/index.html` steht eine Content-Security-Policy, die Skripte und Styles nur vom eigenen Ursprung zulässt. Inline-Skripte, `<style>`-Blöcke und `style`-Attribute im HTML blockiert der Browser daher. Dem Entwicklungsserver fehlt diese Richtlinie, weil sein Hot Reload ein Inline-Skript braucht; ob eine Änderung mit ihr zurechtkommt, zeigt deshalb erst der Build.
+Eine Regel zum Umschreiben von Adressen ist nicht nötig. Der Webserver muss aber für einen Ordner dessen `index.html` ausliefern und jede Adresse, zu der er nichts findet, mit dem Inhalt von `404.html` und dem Status 404 beantworten. Viele Hoster für statische Seiten machen das von selbst, bei nginx gehört dafür `error_page 404 /404.html;` in die Konfiguration. Fehlt diese Einstellung, zeigt der Webserver bei unbekannten Adressen seine eigene Fehlerseite.
+
+`npx vite preview` zeigt den Build auf dem eigenen Rechner, beantwortet allerdings unbekannte Adressen mit `index.html` statt mit `404.html`. Ein Doppelklick auf `dist/index.html` genügt nicht: Über `file://` findet der Browser weder Styles noch Skripte, und der Rechner reagiert nicht auf Eingaben.
+
+Hat der Browser Angaben gemerkt, blendet `await-app.js` den vorbereiteten Rechner aus, bis sie in den Feldern stehen, sonst wären kurz die Startwerte zu sehen. Das Skript steht mit Absicht ohne `defer` im `<head>`, weil es vor der ersten Darstellung laufen muss.
+
+In jedem HTML-Dokument steht eine Content-Security-Policy, die Skripte und Styles nur vom eigenen Ursprung zulässt. Inline-Skripte, `<style>`-Blöcke und `style`-Attribute im HTML blockiert der Browser daher. Dem Entwicklungsserver fehlt diese Richtlinie, weil sein Hot Reload ein Inline-Skript braucht; ob eine Änderung mit ihr zurechtkommt, zeigt deshalb erst der Build.
 
 Die Lizenzhinweise der mitgelieferten Pakete liegen in `dist/licenses.md`, die der Schriften als `OFL.txt` im jeweiligen Ordner unter `dist/fonts/`.
 
