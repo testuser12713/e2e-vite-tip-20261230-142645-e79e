@@ -5,6 +5,7 @@ import { ImprintPage } from './ImprintPage.tsx'
 import { PrivacyPage } from './PrivacyPage.tsx'
 
 const PENDING = 'vom Betreiber noch zu liefern'
+const STORAGE = 'Cookies und Speicher im Browser'
 
 /** The value next to a label within the section of the given heading. */
 function valueOf(section: string, label: string): HTMLElement {
@@ -87,13 +88,53 @@ describe('PrivacyPage', () => {
     )
   })
 
-  it('says that inputs stay in the browser and nothing is stored on the device', () => {
+  it.each([
+    ['summary', () => document.querySelector('.legal-summary')],
+    ['storage section', () => screen.getByRole('region', { name: STORAGE })],
+  ])('describes the browser storage in the %s', (_place, find) => {
     render(<PrivacyPage />)
 
-    expect(screen.getByText(/weder gespeichert noch übertragen/)).toBeVisible()
-    expect(
-      screen.getByRole('region', { name: 'Cookies und Speicher im Browser' }),
-    ).toHaveTextContent('keine Cookies')
+    const text = find()
+    for (const statement of [
+      'Trinkgeld-Prozent',
+      'Personenzahl',
+      'Aufrunden-Auswahl',
+      /beim nächsten Besuch wieder eingesetzt/,
+      /\bbis\b/,
+      '„Zurücksetzen“ auf der Rechner-Seite',
+      'durch Löschen der Browserdaten',
+      /Betrag wird nicht gespeichert/,
+      /bleiben im Browser und werden nicht an den Betreiber übertragen/,
+    ]) {
+      expect(text).toHaveTextContent(statement)
+    }
+  })
+
+  it('states place, duration and legal basis of the browser storage', () => {
+    render(<PrivacyPage />)
+
+    expect(valueOf(STORAGE, 'Speicherort')).toHaveTextContent('localStorage')
+    expect(valueOf(STORAGE, 'Speicherdauer')).toHaveTextContent(
+      /Bis zum Zurücksetzen oder bis zum Löschen der Browserdaten/,
+    )
+    expect(valueOf(STORAGE, 'Rechtsgrundlage')).toHaveTextContent(
+      /§ 165 Abs\. 3 TKG 2021.*Einwilligung ist nicht erforderlich/,
+    )
+  })
+
+  it('still rules out cookies and third-party services', () => {
+    render(<PrivacyPage />)
+
+    const storage = screen.getByRole('region', { name: STORAGE })
+    expect(storage).toHaveTextContent('keine Cookies')
+    expect(storage).toHaveTextContent('Dienste Dritter sind nicht eingebunden')
+    expect(storage).toHaveTextContent('Schriften und Skripte kommen vom selben Server')
+  })
+
+  it('no longer says that nothing is stored on the device', () => {
+    const { container } = render(<PrivacyPage />)
+
+    expect(container).not.toHaveTextContent(/weder gespeichert|nichts auf dem Gerät/)
   })
 
   it('names the rights and the authority that takes complaints', () => {
