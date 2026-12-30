@@ -1,0 +1,76 @@
+/* The tokens of the approved design (DESIGN.md), named as there. */
+:root {
+  --color-bg: #f3f5f4;
+  --color-surface: #ffffff;
+  --color-fg: #17211d;
+  --color-muted: #55625c;
+  --color-accent: #0f5c45;
+  --color-accent_hover: #0b4836;
+  --color-accent_active: #083628;
+  --color-on_accent: #ffffff;
+  --color-accent_soft: #e3eee9;
+  --color-result_bg: #0f3d30;
+  --color-result_fg: #ffffff;
+  --color-result_muted: #bfd6cb;
+  --color-result_line: #2f5c4d;
+  --color-border: #d5dcd8;
+  --color-border_input: #75837c;
+  --color-error: #b3261e;
+  --color-error_soft: #fceeec;
+  --color-pending_bg: #fff3d1;
+  --color-pending_fg: #6b4700;
+  --color-focus: #0f5c45;
+
+  --heading_font: 'Familjen Grotesk', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --font_family: 'Public Sans', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --heading_weight: 700;
+  --body_weight: 400;
+  --label_weight: 600;
+  --size_small: 14px;
+  --size_body: 16px;
+  --size_input: 18px;
+  --size_h2: 20px;
+  --size_h1: 28px;
+  --size_result: 36px;
+  --line_height_body: 1.5;
+  --line_height_heading: 1.2;
+
+  --space-0: 4px;
+  --space-1: 8px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Layout principles */
+  --page-margin: var(--space-3);
+  --width-calculator: 960px;
+  --width-legal: 720px;
+  --transition-color: 120ms;
+}
+
+@media (min-width: 360px) {
+  :root {
+    --size_result: 40px;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --size_h1: 32px;
+    --size_result: 48px;
+    --page-margin: var(--space-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-color: 0s;
+  }
+}

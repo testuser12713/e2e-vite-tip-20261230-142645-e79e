@@ -1,2 +1,82 @@
-# e2e-vite-tip-20261230-142645-e79e
-office-crew-sprint-runner e2e case vite-tip
+# Trinkgeld-Rechner
+
+Der Trinkgeld-Rechner ist eine kleine Web-App für alle, die im Lokal eine Rechnung teilen: Aus Betrag, Trinkgeld in Prozent und Anzahl der Personen berechnet er das Trinkgeld, den Gesamtbetrag und den Anteil pro Person. Gerechnet wird im Browser bei jeder Eingabe neu, die Werte werden weder gespeichert noch übertragen.
+
+## Technik
+
+- TypeScript im Modus `strict`
+- React
+- Vite für Entwicklungsserver und Build
+- Vitest mit React Testing Library und jsdom
+- CSS ohne UI-Framework, Schriften Public Sans und Familjen Grotesk als lokale Dateien
+
+## Installation
+
+Nötig ist Node.js in Version 22 (ab 22.22.2), 24 (ab 24.15) oder ab 26.
+
+```sh
+npm ci
+```
+
+Umgebungsvariablen gibt es keine.
+
+## Entwicklung
+
+```sh
+npm run dev
+```
+
+Vite nennt danach die lokale Adresse, normalerweise `http://localhost:5173`. Änderungen am Code erscheinen dort sofort. Mit `Strg+C` endet der Server.
+
+## Produktions-Build
+
+```sh
+npm run build
+```
+
+Der Befehl prüft zuerst die Typen und schreibt dann die fertigen Dateien nach `dist`. Diesen Ordner kann jeder Webserver für statische Dateien ausliefern, und zwar im Wurzelverzeichnis der Domain, weil die Pfade mit `/` beginnen. Regeln für Umleitungen braucht er nicht, denn die Seiten unterscheiden sich nur im Teil der Adresse nach dem `#`.
+
+Zum Ansehen des Builds auf dem eigenen Rechner genügt `npx vite preview`. Ein Doppelklick auf `dist/index.html` zeigt eine leere Seite, da Browser JavaScript-Module nicht über `file://` laden.
+
+In `dist/index.html` steht eine Content-Security-Policy, die Skripte und Styles nur vom eigenen Ursprung zulässt. Inline-Skripte, `<style>`-Blöcke und `style`-Attribute im HTML blockiert der Browser daher. Dem Entwicklungsserver fehlt diese Richtlinie, weil sein Hot Reload ein Inline-Skript braucht; ob eine Änderung mit ihr zurechtkommt, zeigt deshalb erst der Build.
+
+Die Lizenzhinweise der mitgelieferten Pakete liegen in `dist/licenses.md`, die der Schriften als `OFL.txt` im jeweiligen Ordner unter `dist/fonts/`.
+
+## Tests
+
+```sh
+npm test
+```
+
+Alle Tests laufen einmal durch, danach endet der Befehl.
+
+## Bedienung
+
+Einen Knopf zum Berechnen gibt es nicht: Sobald alle drei Felder gültig sind, steht das Ergebnis da und ändert sich mit jeder Eingabe.
+
+| Feld | Startwert | Erlaubt |
+| --- | --- | --- |
+| Betrag in Euro | leer | über 0 bis 1.000.000, höchstens zwei Nachkommastellen, ohne Tausenderpunkte |
+| Trinkgeld in Prozent | 10 | 0 bis 100, höchstens zwei Nachkommastellen |
+| Anzahl Personen | 1 | ganze Zahl von 1 bis 100 |
+
+Als Dezimaltrennzeichen gelten Komma und Punkt, `19,99` und `19.99` ergeben also dasselbe. Ist ein Feld nach dem Tippen leer oder ungültig, erscheint darunter eine Fehlermeldung mit dem erlaubten Bereich, und bis zur Korrektur zeigt die Seite kein Ergebnis.
+
+Gerundet wird kaufmännisch auf ganze Cent. Zuerst wird das Trinkgeld gerundet und zum Betrag addiert, dann wird dieser Gesamtbetrag geteilt und der Anteil pro Person gerundet. Bei 19,99 € mit 15 % für 2 Personen sind das 3,00 € Trinkgeld, 22,99 € gesamt und 11,50 € pro Person. Die gerundeten Anteile können zusammen um einige Cent vom Gesamtbetrag abweichen: 110,00 € auf 3 Personen ergeben je 36,67 €, zusammen 110,01 €.
+
+Impressum und Datenschutzerklärung sind in der Fußzeile jeder Seite verlinkt.
+
+| Seite | Adresse |
+| --- | --- |
+| Rechner | `#/` |
+| Impressum | `#/impressum` |
+| Datenschutzerklärung | `#/datenschutz` |
+
+## Funktionen
+
+- Trinkgeld, Gesamtbetrag und Betrag pro Person, bei jeder Eingabe neu berechnet
+- Beträge im deutschen Format, zum Beispiel 1.234,50 €
+- Fehlermeldung direkt am betroffenen Feld
+- Bedienung per Tastatur, vom Smartphone bis zum großen Bildschirm
+- Impressum und Datenschutzerklärung
+- keine Cookies, keine Speicherung im Browser, keine Verbindung zu anderen Servern
