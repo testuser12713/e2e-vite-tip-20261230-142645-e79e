@@ -72,8 +72,8 @@ export function CopyResult({ result }: CopyResultProps): JSX.Element {
           Ergebnis kopieren
         </button>
       )}
-      {/* Stays mounted, so that a message is announced. No role="status": that is the result's. */}
-      <p className="copy-status" aria-live="polite">
+      {/* A status of its own beside the result's. Stays mounted, so that a message is announced. */}
+      <p className="copy-status" role="status" aria-live="polite">
         {feedback && (
           <>
             {feedback.copied ? <CheckIcon /> : <ErrorIcon />}
