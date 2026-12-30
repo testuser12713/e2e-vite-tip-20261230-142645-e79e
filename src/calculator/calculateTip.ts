@@ -2,7 +2,7 @@
 export const LIMITS = {
   amountCents: { min: 1, max: 100_000_000 },
   tipHundredths: { min: 0, max: 10_000 },
-  people: { min: 1, max: 100 },
+  people: { min: 1, max: 500 },
 } as const
 
 /** How the share per person is rounded: to the cent, or up to the next 10 cents or whole euro. */

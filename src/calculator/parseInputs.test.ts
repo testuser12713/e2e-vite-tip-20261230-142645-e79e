@@ -29,7 +29,7 @@ describe('parseInputs', () => {
     ['tip', '100', 10_000],
     ['people', '1', 1],
     ['people', ' 7 ', 7],
-    ['people', '100', 100],
+    ['people', '500', 500],
   ])('accepts %s "%s"', (field, raw, value) => {
     expect(parse(field, raw)).toEqual({ valid: true, value })
   })
@@ -50,7 +50,7 @@ describe('parseInputs', () => {
     ['people', '0'],
     ['people', '-1'],
     ['people', '2,5'],
-    ['people', '101'],
+    ['people', '501'],
   ])('rejects %s "%s"', (field, raw) => {
     expect(parse(field, raw)).toMatchObject({ valid: false })
   })
@@ -58,7 +58,7 @@ describe('parseInputs', () => {
   it.each<[keyof RawInputs, RegExp]>([
     ['amount', /über 0 bis 1\.000\.000 €.*zwei Nachkommastellen/],
     ['tip', /von 0 bis 100 %.*zwei Nachkommastellen/],
-    ['people', /ganze Zahl von 1 bis 100/],
+    ['people', /ganze Zahl von 1 bis 500 /],
   ])('names the allowed range of %s', (field, message) => {
     expect(parse(field, 'abc')).toEqual({ valid: false, message: expect.stringMatching(message) })
   })

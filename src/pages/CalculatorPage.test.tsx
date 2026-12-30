@@ -112,11 +112,16 @@ describe('CalculatorPage', () => {
     ['19,99', '15', '2', '3,00 €', '22,99 €', '11,50 €'],
     ['19.99', '15', '2', '3,00 €', '22,99 €', '11,50 €'],
     ['100', '10', '3', '10,00 €', '110,00 €', '36,67 €'],
+    ['100', '10', '500', '10,00 €', '110,00 €', '0,22 €'],
     ['1234,50', '0', '1', '0,00 €', '1.234,50 €', '1.234,50 €'],
   ])('shows the results for %s €, %s %%, %s people', async (amount, tip, people, t, g, p) => {
     await enterAll(amount, tip, people)
 
     expect(results()).toEqual({ 'Pro Person': p, Trinkgeld: t, Gesamt: g })
+  })
+
+  it('states the allowed range at the people field', () => {
+    expect(input('people')).toHaveAccessibleDescription('Ganze Zahl von 1 bis 500')
   })
 
   it('updates the results when any one field changes', async () => {
@@ -139,10 +144,10 @@ describe('CalculatorPage', () => {
     ['tip', '', /von 0 bis 100 %/],
     ['tip', '-1', /von 0 bis 100 %/],
     ['tip', '101', /von 0 bis 100 %/],
-    ['people', '', /ganze Zahl von 1 bis 100/],
-    ['people', '0', /ganze Zahl von 1 bis 100/],
-    ['people', '2,5', /ganze Zahl von 1 bis 100/],
-    ['people', '101', /ganze Zahl von 1 bis 100/],
+    ['people', '', /ganze Zahl von 1 bis 500 /],
+    ['people', '0', /ganze Zahl von 1 bis 500 /],
+    ['people', '2,5', /ganze Zahl von 1 bis 500 /],
+    ['people', '501', /ganze Zahl von 1 bis 500 /],
   ])('replaces the results with an error at %s "%s" until corrected', async (field, raw, message) => {
     await enterAll('50', '10', '4')
 
@@ -296,6 +301,33 @@ describe('CalculatorPage remembered inputs', () => {
     expect(results()).toEqual({ 'Pro Person': '14,10 €', Trinkgeld: '6,40 €', Gesamt: '56,40 €' })
   })
 
+  it('shows 250 people again after reopening', async () => {
+    await enter('people', '250')
+
+    reopen()
+
+    expectInputs('10', '250', 'Genau')
+  })
+
+  it.each([
+    ['501 people', '{"people":"501"}'],
+    ['501 people as a number', '{"people":501}'],
+    ['text instead of a number', '{"people":"abc"}'],
+    ['invalid JSON', '{"people":"501"'],
+  ])('calculates with the start value after loading %s', async (_case, entry) => {
+    localStorage.setItem(KEY, entry)
+
+    reopen()
+
+    expectInputs('10', '1', 'Genau')
+    await enter('amount', '100')
+    expect(results()).toEqual({
+      'Pro Person': '110,00 €',
+      Trinkgeld: '10,00 €',
+      Gesamt: '110,00 €',
+    })
+  })
+
   it('stores nothing on opening or when only the amount changes', async () => {
     expectInputs('10', '1', 'Genau')
     expect(localStorage).toHaveLength(0)
@@ -346,7 +378,7 @@ describe('CalculatorPage remembered inputs', () => {
 
   it.each<[string, object, string, string, Rounding]>([
     ['tip of a wrong type', { tip: 12.5 }, '10', '4', 'Auf 10 Cent aufrunden'],
-    ['people out of range', { people: '101' }, '12,5', '1', 'Auf 10 Cent aufrunden'],
+    ['people out of range', { people: '501' }, '12,5', '1', 'Auf 10 Cent aufrunden'],
     ['unknown rounding', { rounding: 'toString' }, '12,5', '4', 'Genau'],
     ['additional amount', { amount: '99' }, '12,5', '4', 'Auf 10 Cent aufrunden'],
   ])('opens without an error with a stored %s', (_case, fields, tip, people, rounding) => {
