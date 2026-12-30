@@ -34,7 +34,9 @@ Vite nennt danach die lokale Adresse, normalerweise `http://localhost:5173`. Än
 npm run build
 ```
 
-Der Befehl prüft zuerst die Typen und schreibt dann die fertigen Dateien nach `dist`. Diesen Ordner kann jeder Webserver für statische Dateien ausliefern, und zwar im Wurzelverzeichnis der Domain, weil die Pfade mit `/` beginnen. Regeln für Umleitungen braucht er nicht, denn die Seiten unterscheiden sich nur im Teil der Adresse nach dem `#`.
+Der Befehl prüft zuerst die Typen und schreibt dann die fertigen Dateien nach `dist`. Diesen Ordner kann jeder Webserver für statische Dateien ausliefern, und zwar im Wurzelverzeichnis der Domain, weil die Pfade mit `/` beginnen.
+
+Für die direkten Adressen `/impressum` und `/datenschutz` braucht der Webserver eine Regel, weil es in `dist` keine Dateien unter diesen Pfaden gibt: Beide muss er, mit und ohne Schrägstrich am Ende, mit dem Inhalt von `dist/index.html` beantworten. Die Adresse muss dabei unverändert bleiben, denn an ihr erkennt die App, welche Seite sie zeigen soll. Einzurichten ist also ein internes Umschreiben (Rewrite) und keine Weiterleitung auf eine andere Adresse. Die Adressen mit `#` funktionieren auch ohne diese Regel.
 
 Zum Ansehen des Builds auf dem eigenen Rechner genügt `npx vite preview`. Ein Doppelklick auf `dist/index.html` zeigt eine leere Seite, da Browser JavaScript-Module nicht über `file://` laden.
 
@@ -66,11 +68,11 @@ Gerundet wird kaufmännisch auf ganze Cent. Zuerst wird das Trinkgeld gerundet u
 
 Impressum und Datenschutzerklärung sind in der Fußzeile jeder Seite verlinkt.
 
-| Seite | Adresse |
-| --- | --- |
-| Rechner | `#/` |
-| Impressum | `#/impressum` |
-| Datenschutzerklärung | `#/datenschutz` |
+| Seite | Adresse mit `#` | Direkte Adresse |
+| --- | --- | --- |
+| Rechner | `#/` | `/` |
+| Impressum | `#/impressum` | `/impressum` |
+| Datenschutzerklärung | `#/datenschutz` | `/datenschutz` |
 
 ## Funktionen
 
