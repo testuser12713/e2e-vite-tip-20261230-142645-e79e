@@ -1,5 +1,208 @@
-import type { JSX } from 'react'
+import { useState, type JSX } from 'react'
+import { calculateTip, type TipResult } from '../calculator/calculateTip.ts'
+import { formatEuro } from '../calculator/formatEuro.ts'
+import { parseInputs, type RawInputs } from '../calculator/parseInputs.ts'
+import './CalculatorPage.css'
 
-export function CalculatorPage(): JSX.Element | null {
-  return null
+type FieldName = keyof RawInputs
+
+interface FieldSpec {
+  name: FieldName
+  label: string
+  hint: string
+  unit?: string
+  inputMode: 'decimal' | 'numeric'
+}
+
+const FIELDS: FieldSpec[] = [
+  {
+    name: 'amount',
+    label: 'Betrag in Euro',
+    hint: 'Mit Komma oder Punkt, z. B. 19,99',
+    unit: '€',
+    inputMode: 'decimal',
+  },
+  {
+    name: 'tip',
+    label: 'Trinkgeld in Prozent',
+    hint: '0 bis 100',
+    unit: '%',
+    inputMode: 'decimal',
+  },
+  {
+    name: 'people',
+    label: 'Anzahl Personen',
+    hint: 'Ganze Zahl von 1 bis 100',
+    inputMode: 'numeric',
+  },
+]
+
+const START_VALUES: RawInputs = { amount: '', tip: '10', people: '1' }
+const UNTOUCHED: Record<FieldName, boolean> = { amount: false, tip: false, people: false }
+
+/** From this length on (100.000,00 €) an amount may need a smaller size to stay on one line. */
+const LONG_AMOUNT = 12
+
+export function CalculatorPage(): JSX.Element {
+  const [values, setValues] = useState(START_VALUES)
+  const [touched, setTouched] = useState(UNTOUCHED)
+
+  const parsed = parseInputs(values)
+  const { amount, tip, people } = parsed
+  const result: TipResult =
+    amount.valid && tip.valid && people.valid
+      ? calculateTip({
+          amountCents: amount.value,
+          tipHundredths: tip.value,
+          people: people.value,
+        })
+      : { valid: false }
+
+  function errorOf(name: FieldName): string | undefined {
+    const field = parsed[name]
+    return touched[name] && !field.valid ? field.message : undefined
+  }
+
+  function handleChange(name: FieldName, value: string) {
+    setValues((current) => ({ ...current, [name]: value }))
+    setTouched((current) => ({ ...current, [name]: true }))
+  }
+
+  return (
+    <div className="calculator">
+      <header className="calculator-header">
+        <h1>Trinkgeld-Rechner</h1>
+        <p className="calculator-intro">
+          Trinkgeld, Gesamtbetrag und Anteil pro Person auf einen Blick.
+        </p>
+      </header>
+      <div className="calculator-columns">
+        {/* No form element: there is nothing to submit, so Enter has no effect. */}
+        <section className="input-card" aria-labelledby="inputs-heading">
+          <h2 id="inputs-heading">Eingaben</h2>
+          {FIELDS.map((field) => (
+            <NumberField
+              key={field.name}
+              {...field}
+              value={values[field.name]}
+              error={errorOf(field.name)}
+              onChange={(value) => handleChange(field.name, value)}
+            />
+          ))}
+        </section>
+        <ResultPanel result={result} hasError={FIELDS.some(({ name }) => errorOf(name))} />
+      </div>
+    </div>
+  )
+}
+
+interface NumberFieldProps extends FieldSpec {
+  value: string
+  error: string | undefined
+  onChange: (value: string) => void
+}
+
+function NumberField({
+  name,
+  label,
+  hint,
+  unit,
+  inputMode,
+  value,
+  error,
+  onChange,
+}: NumberFieldProps): JSX.Element {
+  const hintId = `${name}-hint`
+  const errorId = `${name}-error`
+
+  return (
+    <div className="number-field">
+      <label className="number-field-label" htmlFor={name}>
+        {label}
+      </label>
+      <p className="number-field-hint" id={hintId}>
+        {hint}
+      </p>
+      <div className="number-field-control">
+        <input
+          className="number-field-input"
+          id={name}
+          type="text"
+          inputMode={inputMode}
+          autoComplete="off"
+          value={value}
+          aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+          aria-invalid={error ? true : undefined}
+          data-unit={unit}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        {unit && (
+          <span className="number-field-unit" aria-hidden="true">
+            {unit}
+          </span>
+        )}
+      </div>
+      {error && (
+        <p className="field-error" id={errorId}>
+          <svg
+            className="field-error-icon"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M8 4.25v4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="8" cy="11.5" r="1" fill="currentColor" />
+          </svg>
+          <span className="field-error-text">{error}</span>
+        </p>
+      )}
+    </div>
+  )
+}
+
+function ResultPanel({ result, hasError }: { result: TipResult; hasError: boolean }): JSX.Element {
+  return (
+    <section className="result-panel" aria-labelledby="result-heading">
+      <h2 id="result-heading">Ergebnis</h2>
+      {/* The live region stays mounted, only its content changes: that is what gets announced. */}
+      <div role="status">
+        {result.valid ? (
+          <ResultList {...result} />
+        ) : hasError ? (
+          <p>Kein Ergebnis: Bitte die markierten Eingaben prüfen.</p>
+        ) : (
+          <p className="result-hint">Betrag eingeben, dann erscheint hier das Ergebnis.</p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+interface ResultListProps {
+  tipCents: number
+  totalCents: number
+  perPersonCents: number
+}
+
+function ResultList({ tipCents, totalCents, perPersonCents }: ResultListProps): JSX.Element {
+  const perPerson = formatEuro(perPersonCents)
+
+  return (
+    <dl>
+      <div className="result-main">
+        <dt>Pro Person</dt>
+        <dd data-long={perPerson.length >= LONG_AMOUNT || undefined}>{perPerson}</dd>
+      </div>
+      <div className="result-row">
+        <dt>Trinkgeld</dt>
+        <dd>{formatEuro(tipCents)}</dd>
+      </div>
+      <div className="result-row">
+        <dt>Gesamt</dt>
+        <dd>{formatEuro(totalCents)}</dd>
+      </div>
+    </dl>
+  )
 }
