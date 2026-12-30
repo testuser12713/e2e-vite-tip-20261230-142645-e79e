@@ -2,6 +2,7 @@ import { useState, type JSX } from 'react'
 import { calculateTip, type RoundingMode, type TipResult } from '../calculator/calculateTip.ts'
 import { formatEuro } from '../calculator/formatEuro.ts'
 import { parseInputs, type RawInputs } from '../calculator/parseInputs.ts'
+import { loadRememberedInputs, saveRememberedInputs } from '../calculator/rememberedInputs.ts'
 import './CalculatorPage.css'
 
 type FieldName = keyof RawInputs
@@ -44,15 +45,21 @@ const ROUNDING_OPTIONS: { mode: RoundingMode; label: string }[] = [
 ]
 
 const START_VALUES: RawInputs = { amount: '', tip: '10', people: '1' }
+const START_ROUNDING: RoundingMode = 'exact'
 const UNTOUCHED: Record<FieldName, boolean> = { amount: false, tip: false, people: false }
 
 /** From this length on (100.000,00 €) an amount may need a smaller size to stay on one line. */
 const LONG_AMOUNT = 12
 
 export function CalculatorPage(): JSX.Element {
-  const [values, setValues] = useState(START_VALUES)
+  const [remembered] = useState(loadRememberedInputs)
+  const [values, setValues] = useState<RawInputs>({
+    amount: START_VALUES.amount,
+    tip: remembered.tip ?? START_VALUES.tip,
+    people: remembered.people ?? START_VALUES.people,
+  })
   const [touched, setTouched] = useState(UNTOUCHED)
-  const [rounding, setRounding] = useState<RoundingMode>('exact')
+  const [rounding, setRounding] = useState(remembered.rounding ?? START_ROUNDING)
 
   const parsed = parseInputs(values)
   const { amount, tip, people } = parsed
@@ -72,8 +79,18 @@ export function CalculatorPage(): JSX.Element {
   }
 
   function handleChange(name: FieldName, value: string) {
-    setValues((current) => ({ ...current, [name]: value }))
+    const next = { ...values, [name]: value }
+    setValues(next)
     setTouched((current) => ({ ...current, [name]: true }))
+    // The amount is never remembered, and an invalid value leaves the last valid one in place.
+    if (name !== 'amount' && parseInputs(next)[name].valid) {
+      saveRememberedInputs({ tip: next.tip, people: next.people, rounding })
+    }
+  }
+
+  function handleRoundingChange(mode: RoundingMode) {
+    setRounding(mode)
+    saveRememberedInputs({ tip: values.tip, people: values.people, rounding: mode })
   }
 
   return (
@@ -97,7 +114,7 @@ export function CalculatorPage(): JSX.Element {
               onChange={(value) => handleChange(field.name, value)}
             />
           ))}
-          <RoundingChoice value={rounding} onChange={setRounding} />
+          <RoundingChoice value={rounding} onChange={handleRoundingChange} />
         </section>
         <ResultPanel result={result} hasError={FIELDS.some(({ name }) => errorOf(name))} />
       </div>
