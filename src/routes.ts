@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { createContext, useContext, useSyncExternalStore } from 'react'
 
 export type RouteId = 'calculator' | 'imprint' | 'privacy'
 
@@ -39,13 +39,19 @@ function routeFromPath(pathname: string): RouteId | undefined {
   return undefined
 }
 
-function currentRoute(): RouteId {
+/** The route of the address in the browser; an unknown path shows the calculator. */
+export function currentRoute(): RouteId {
   return routeFromPath(window.location.pathname) ?? 'calculator'
 }
 
+/** The route to render where there is no address, which is the case in the build. */
+export const PrerenderedRoute = createContext<RouteId | undefined>(undefined)
+
 /** The route of the current path; re-renders the caller on every page change. */
 export function useRoute(): RouteId {
-  return useSyncExternalStore(subscribe, currentRoute)
+  const prerenderedRoute = useContext(PrerenderedRoute)
+  // While hydrating, the address decides as well: `main.tsx` hydrates only the page it names.
+  return useSyncExternalStore(subscribe, currentRoute, () => prerenderedRoute ?? currentRoute())
 }
 
 /** Shows a page without reloading the document; the page already shown adds no history entry. */

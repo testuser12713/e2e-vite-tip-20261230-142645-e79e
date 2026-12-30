@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import type { Plugin } from 'vite'
+import { createServer, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 const CONTENT_SECURITY_POLICY = [
@@ -35,8 +35,51 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
+/** Replaces the built index.html by one document per page, each with its content in the HTML. */
+function prerenderPages(): Plugin {
+  let root: string
+  return {
+    name: 'prerender-pages',
+    apply: 'build',
+    enforce: 'post',
+    configResolved(config) {
+      root = config.root
+    },
+    generateBundle: {
+      order: 'post',
+      async handler(_options, bundle) {
+        const index = bundle['index.html']
+        if (index?.type !== 'asset') throw new Error('The build has emitted no index.html')
+
+        // A server without a port, solely to load TypeScript, JSX and the CSS imports in Node.js.
+        const server = await createServer({
+          root,
+          configFile: false,
+          mode: 'production',
+          appType: 'custom',
+          logLevel: 'error',
+          server: { middlewareMode: true, ws: false, watch: null },
+          optimizeDeps: { noDiscovery: true },
+        })
+        let files: { fileName: string; html: string }[]
+        try {
+          const { prerenderFiles } = await server.ssrLoadModule('/src/prerender.tsx')
+          files = prerenderFiles(String(index.source))
+        } finally {
+          await server.close()
+        }
+
+        delete bundle['index.html']
+        for (const { fileName, html } of files) {
+          this.emitFile({ type: 'asset', fileName, source: html })
+        }
+      },
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), contentSecurityPolicy()],
+  plugins: [react(), contentSecurityPolicy(), prerenderPages()],
   build: {
     // License notices of the bundled packages, shipped with the product.
     license: { fileName: 'licenses.md' },
