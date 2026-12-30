@@ -11,12 +11,24 @@ const LABELS = {
 
 type Field = keyof typeof LABELS
 
+const ROUNDINGS = ['Genau', 'Auf 10 Cent aufrunden', 'Auf ganze Euro aufrunden'] as const
+
+type Rounding = (typeof ROUNDINGS)[number]
+
 const NEUTRAL = 'Betrag eingeben, dann erscheint hier das Ergebnis.'
 const NO_RESULT = 'Kein Ergebnis: Bitte die markierten Eingaben prüfen.'
 const MARKUP = '<img src=x onerror=alert(1)>'
 
 function input(field: Field) {
   return screen.getByRole('textbox', { name: LABELS[field] })
+}
+
+function option(name: Rounding) {
+  return screen.getByRole('radio', { name })
+}
+
+function expectOnlyChecked(name: Rounding) {
+  expect(ROUNDINGS.filter((other) => (option(other) as HTMLInputElement).checked)).toEqual([name])
 }
 
 async function enter(field: Field, value: string) {
@@ -158,6 +170,95 @@ describe('CalculatorPage', () => {
     expect(window.history).toHaveLength(historyLength)
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(xhrSpy).not.toHaveBeenCalled()
+    expect(document.cookie).toBe('')
+    expect(localStorage).toHaveLength(0)
+    expect(sessionStorage).toHaveLength(0)
+  })
+})
+
+describe('CalculatorPage rounding choice', () => {
+  it('is a named group of three options with "Genau" preselected', () => {
+    const group = within(screen.getByRole('group', { name: 'Betrag pro Person' }))
+
+    expect(group.getAllByRole('radio')).toEqual(ROUNDINGS.map(option))
+    expectOnlyChecked('Genau')
+  })
+
+  it.each<[string, string, string, Rounding, string, string, string]>([
+    ['100', '10', '3', 'Genau', '36,67 €', '10,00 €', '110,00 €'],
+    ['100', '10', '3', 'Auf 10 Cent aufrunden', '36,70 €', '10,10 €', '110,10 €'],
+    ['100', '10', '3', 'Auf ganze Euro aufrunden', '37,00 €', '11,00 €', '111,00 €'],
+    ['100', '10', '2', 'Genau', '55,00 €', '10,00 €', '110,00 €'],
+    ['100', '10', '2', 'Auf 10 Cent aufrunden', '55,00 €', '10,00 €', '110,00 €'],
+    ['100', '10', '2', 'Auf ganze Euro aufrunden', '55,00 €', '10,00 €', '110,00 €'],
+    ['30,01', '0', '3', 'Auf 10 Cent aufrunden', '10,10 €', '0,29 €', '30,30 €'],
+  ])('shows for %s €, %s %%, %s people with "%s"', async (amount, tip, people, name, p, t, g) => {
+    await enterAll(amount, tip, people)
+    await userEvent.click(option(name))
+
+    expect(results()).toEqual({ 'Pro Person': p, Trinkgeld: t, Gesamt: g })
+  })
+
+  it('updates all results on every switch and leaves the inputs unchanged', async () => {
+    await enterAll('100', '10', '3')
+    const exact = results()
+
+    await userEvent.click(option('Auf ganze Euro aufrunden'))
+
+    expectOnlyChecked('Auf ganze Euro aufrunden')
+    expect(results()).toEqual({ 'Pro Person': '37,00 €', Trinkgeld: '11,00 €', Gesamt: '111,00 €' })
+    expect(input('amount')).toHaveValue('100')
+    expect(input('tip')).toHaveValue('10')
+    expect(input('people')).toHaveValue('3')
+
+    await userEvent.click(option('Genau'))
+
+    expectOnlyChecked('Genau')
+    expect(results()).toEqual(exact)
+  })
+
+  it('keeps the neutral message and marks no field while the amount is empty', async () => {
+    await userEvent.click(option('Auf 10 Cent aufrunden'))
+
+    expectOnlyChecked('Auf 10 Cent aufrunden')
+    expect(input('amount')).toBeValid()
+    expect(screen.queryByText(/^Bitte/)).not.toBeInTheDocument()
+    expectNoResult(NEUTRAL)
+  })
+
+  it('keeps an error message and applies the choice after the correction', async () => {
+    await enterAll('100', '10', '0')
+
+    await userEvent.click(option('Auf ganze Euro aufrunden'))
+
+    expect(input('people')).toBeInvalid()
+    expect(screen.getAllByText(/^Bitte/)).toHaveLength(1)
+    expectNoResult(NO_RESULT)
+
+    await enter('people', '3')
+
+    expectOnlyChecked('Auf ganze Euro aufrunden')
+    expect(results()).toHaveProperty('Pro Person', '37,00 €')
+  })
+
+  it('is one tab stop after the fields and switches with the arrow keys', async () => {
+    await enterAll('100', '10', '3')
+
+    await userEvent.tab()
+    expect(option('Genau')).toHaveFocus()
+
+    await userEvent.keyboard('{ArrowDown}')
+    expect(option('Auf 10 Cent aufrunden')).toHaveFocus()
+    expectOnlyChecked('Auf 10 Cent aufrunden')
+    expect(results()).toHaveProperty('Pro Person', '36,70 €')
+
+    await userEvent.tab()
+    for (const name of ROUNDINGS) expect(option(name)).not.toHaveFocus()
+  })
+
+  it('stores nothing in the browser', async () => {
+    await userEvent.click(option('Auf ganze Euro aufrunden'))
+
     expect(document.cookie).toBe('')
     expect(localStorage).toHaveLength(0)
     expect(sessionStorage).toHaveLength(0)

@@ -1,5 +1,5 @@
 import { useState, type JSX } from 'react'
-import { calculateTip, type TipResult } from '../calculator/calculateTip.ts'
+import { calculateTip, type RoundingMode, type TipResult } from '../calculator/calculateTip.ts'
 import { formatEuro } from '../calculator/formatEuro.ts'
 import { parseInputs, type RawInputs } from '../calculator/parseInputs.ts'
 import './CalculatorPage.css'
@@ -37,6 +37,12 @@ const FIELDS: FieldSpec[] = [
   },
 ]
 
+const ROUNDING_OPTIONS: { mode: RoundingMode; label: string }[] = [
+  { mode: 'exact', label: 'Genau' },
+  { mode: 'tenCents', label: 'Auf 10 Cent aufrunden' },
+  { mode: 'wholeEuro', label: 'Auf ganze Euro aufrunden' },
+]
+
 const START_VALUES: RawInputs = { amount: '', tip: '10', people: '1' }
 const UNTOUCHED: Record<FieldName, boolean> = { amount: false, tip: false, people: false }
 
@@ -46,6 +52,7 @@ const LONG_AMOUNT = 12
 export function CalculatorPage(): JSX.Element {
   const [values, setValues] = useState(START_VALUES)
   const [touched, setTouched] = useState(UNTOUCHED)
+  const [rounding, setRounding] = useState<RoundingMode>('exact')
 
   const parsed = parseInputs(values)
   const { amount, tip, people } = parsed
@@ -55,6 +62,7 @@ export function CalculatorPage(): JSX.Element {
           amountCents: amount.value,
           tipHundredths: tip.value,
           people: people.value,
+          rounding,
         })
       : { valid: false }
 
@@ -89,6 +97,7 @@ export function CalculatorPage(): JSX.Element {
               onChange={(value) => handleChange(field.name, value)}
             />
           ))}
+          <RoundingChoice value={rounding} onChange={setRounding} />
         </section>
         <ResultPanel result={result} hasError={FIELDS.some(({ name }) => errorOf(name))} />
       </div>
@@ -159,6 +168,34 @@ function NumberField({
         </p>
       )}
     </div>
+  )
+}
+
+interface RoundingChoiceProps {
+  value: RoundingMode
+  onChange: (mode: RoundingMode) => void
+}
+
+function RoundingChoice({ value, onChange }: RoundingChoiceProps): JSX.Element {
+  return (
+    <fieldset className="rounding-choice">
+      <legend className="rounding-choice-legend">Betrag pro Person</legend>
+      <div className="rounding-choice-options">
+        {ROUNDING_OPTIONS.map(({ mode, label }) => (
+          <label key={mode} className="radio-option">
+            <input
+              className="radio-option-input"
+              type="radio"
+              name="rounding"
+              value={mode}
+              checked={mode === value}
+              onChange={() => onChange(mode)}
+            />
+            <span className="radio-option-text">{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }
 
