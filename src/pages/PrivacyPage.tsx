@@ -110,10 +110,42 @@ function StorageSection(): JSX.Element {
   return (
     <section className="legal-section" aria-labelledby="privacy-storage">
       <h2 id="privacy-storage">Cookies und Speicher im Browser</h2>
+      <dl className="legal-details">
+        <div>
+          <dt>Gespeicherte Angaben</dt>
+          <dd>Trinkgeld-Prozent, Personenzahl und Aufrunden-Auswahl</dd>
+        </div>
+        <div>
+          <dt>Speicherort</dt>
+          <dd>localStorage des Browsers auf dem verwendeten Gerät</dd>
+        </div>
+        <div>
+          <dt>Zweck</dt>
+          <dd>Die drei Angaben werden beim nächsten Besuch wieder eingesetzt.</dd>
+        </div>
+        <div>
+          <dt>Speicherdauer</dt>
+          <dd>Bis zum Zurücksetzen oder bis zum Löschen der Browserdaten</dd>
+        </div>
+        <div>
+          <dt>Löschen</dt>
+          <dd>
+            Mit dem Knopf „Zurücksetzen“ auf der Rechner-Seite oder durch Löschen
+            der Browserdaten
+          </dd>
+        </div>
+        <div>
+          <dt>Rechtsgrundlage</dt>
+          <dd>
+            § 165 Abs. 3 TKG 2021: Eine Einwilligung ist nicht erforderlich, weil die Speicherung nur
+            der Funktion dient, die die Person selbst nutzt.
+          </dd>
+        </div>
+      </dl>
       <p>
-        Der Rechner setzt keine Cookies und legt auch sonst nichts auf dem Gerät ab. Dienste
-        Dritter sind nicht eingebunden; Schriften und Skripte kommen vom selben Server wie die
-        Website.
+        Der eingegebene Betrag wird nicht gespeichert. Alle Werte bleiben im Browser und werden
+        nicht an den Betreiber übertragen. Der Rechner setzt keine Cookies. Dienste Dritter sind
+        nicht eingebunden; Schriften und Skripte kommen vom selben Server wie die Website.
       </p>
     </section>
   )
@@ -179,9 +211,11 @@ export function PrivacyPage(): JSX.Element | null {
 
       <h1>Datenschutzerklärung</h1>
       <p className="legal-summary">
-        Betrag, Trinkgeld und Personenzahl bleiben im Browser: Der Rechner verarbeitet sie nur dort,
-        um das Ergebnis anzuzeigen. Sie werden weder gespeichert noch übertragen, der Betreiber
-        erhält sie also nicht.
+        Damit Trinkgeld-Prozent, Personenzahl und Aufrunden-Auswahl beim nächsten Besuch wieder
+        eingesetzt sind, merkt sich der Rechner diese drei Angaben im Browser, bis sie mit
+        „Zurücksetzen“ auf der Rechner-Seite oder durch Löschen der Browserdaten entfernt werden.
+        Der Betrag wird nicht gespeichert. Alle Werte bleiben im Browser und werden nicht an den
+        Betreiber übertragen.
       </p>
 
       <ControllerSection />
