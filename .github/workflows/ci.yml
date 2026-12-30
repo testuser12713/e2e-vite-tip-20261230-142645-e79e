@@ -1,4 +1,4 @@
-# office-crew-ci-gates: strict-v10
+# office-crew-ci-gates: strict-v10 rt:node22
 # Auto-generated for Vite-based projects v5 (GitHub Actions).
 name: CI
 on:
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '22'
       - shell: bash
         run: |
           product=; for f in RUN.json package.json; do if [ -e "$f" ]; then product=1; fi; done; if [ -z "$product" ]; then echo "No product on this branch yet (no RUN.json, no package.json) — nothing to check"; exit 0; fi
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '22'
       - shell: bash
         run: |
           product=; for f in RUN.json package.json; do if [ -e "$f" ]; then product=1; fi; done; if [ -z "$product" ]; then echo "No product on this branch yet (no RUN.json, no package.json) — nothing to check"; exit 0; fi
