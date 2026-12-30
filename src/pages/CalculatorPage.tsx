@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { useLayoutEffect, useRef, useState, type JSX } from 'react'
 import { calculateTip, type RoundingMode, type TipResult } from '../calculator/calculateTip.ts'
 import { formatEuro } from '../calculator/formatEuro.ts'
 import { parseInputs, type RawInputs } from '../calculator/parseInputs.ts'
@@ -52,19 +52,59 @@ const START_VALUES: RawInputs = { amount: '', tip: '10', people: '1' }
 const START_ROUNDING: RoundingMode = 'exact'
 const UNTOUCHED: Record<FieldName, boolean> = { amount: false, tip: false, people: false }
 
+interface Inputs extends RawInputs {
+  rounding: RoundingMode
+}
+
+/**
+ * The inputs in the document that differ from the start values. There are some if someone used
+ * the prerendered page before the script had loaded.
+ */
+function readEarlyInputs(card: HTMLElement): Partial<Inputs> {
+  const early: Partial<Inputs> = {}
+  for (const { name } of FIELDS) {
+    const value = card.querySelector<HTMLInputElement>(`#${name}`)?.value
+    if (value !== undefined && value !== START_VALUES[name]) early[name] = value
+  }
+  const checked = card.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value
+  const mode = ROUNDING_OPTIONS.find((option) => option.mode === checked)?.mode
+  if (mode && mode !== START_ROUNDING) early.rounding = mode
+  return early
+}
+
 /** From this length on (100.000,00 €) an amount may need a smaller size to stay on one line. */
 const LONG_AMOUNT = 12
 
 export function CalculatorPage(): JSX.Element {
-  const [remembered] = useState(loadRememberedInputs)
-  const [values, setValues] = useState<RawInputs>({
-    amount: START_VALUES.amount,
-    tip: remembered.tip ?? START_VALUES.tip,
-    people: remembered.people ?? START_VALUES.people,
-  })
+  const cardRef = useRef<HTMLElement>(null)
+  const [values, setValues] = useState(START_VALUES)
   const [touched, setTouched] = useState(UNTOUCHED)
-  const [rounding, setRounding] = useState(remembered.rounding ?? START_ROUNDING)
+  const [rounding, setRounding] = useState(START_ROUNDING)
   const [wasReset, setWasReset] = useState(false)
+
+  // The first render has to match the prerendered page, which holds the start values. A layout
+  // effect replaces them before the browser paints.
+  useLayoutEffect(() => {
+    if (!cardRef.current) return
+    const { amount, ...early } = readEarlyInputs(cardRef.current)
+    const { tip, people } = parseInputs({ ...START_VALUES, ...early })
+    if (
+      early.rounding ||
+      (early.tip !== undefined && tip.valid) ||
+      (early.people !== undefined && people.valid)
+    ) {
+      saveRememberedInputs(early)
+    }
+
+    const { rounding, ...texts } = { ...loadRememberedInputs(), ...early }
+    setValues({ ...START_VALUES, ...texts, ...(amount !== undefined && { amount }) })
+    setRounding(rounding ?? START_ROUNDING)
+    setTouched({
+      amount: amount !== undefined,
+      tip: early.tip !== undefined,
+      people: early.people !== undefined,
+    })
+  }, [])
 
   const parsed = parseInputs(values)
   const { amount, tip, people } = parsed
@@ -118,7 +158,7 @@ export function CalculatorPage(): JSX.Element {
       </header>
       <div className="calculator-columns">
         {/* No form element: there is nothing to submit, so Enter has no effect. */}
-        <section className="input-card" aria-labelledby="inputs-heading">
+        <section className="input-card" ref={cardRef} aria-labelledby="inputs-heading">
           <h2 id="inputs-heading">Eingaben</h2>
           {FIELDS.map((field) => (
             <NumberField
@@ -220,6 +260,8 @@ function RoundingChoice({ value, onChange }: RoundingChoiceProps): JSX.Element {
               className="radio-option-input"
               type="radio"
               name="rounding"
+              // Keeps browsers from restoring the choice on a reload; remembering is up to the app.
+              autoComplete="off"
               value={mode}
               checked={mode === value}
               onChange={() => onChange(mode)}
