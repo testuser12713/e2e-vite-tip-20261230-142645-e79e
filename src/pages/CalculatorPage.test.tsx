@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CalculatorPage } from './CalculatorPage.tsx'
@@ -57,6 +57,27 @@ function expectNoResult(message: string) {
   const status = screen.getByRole('status')
   expect(status).toHaveTextContent(message)
   expect(status).not.toHaveTextContent(/\d|€|NaN|Infinity/)
+}
+
+const KEY = 'trinkgeld-rechner'
+
+/** Mounts the page anew, as a reload does: only what the browser stored survives. */
+function reopen() {
+  cleanup()
+  render(<CalculatorPage />)
+}
+
+function stored(): unknown {
+  return JSON.parse(localStorage.getItem(KEY) ?? 'null')
+}
+
+function expectInputs(tip: string, people: string, rounding: Rounding) {
+  expect(input('amount')).toHaveValue('')
+  expect(input('tip')).toHaveValue(tip)
+  expect(input('people')).toHaveValue(people)
+  expectOnlyChecked(rounding)
+  expect(screen.queryByText(/^Bitte/)).not.toBeInTheDocument()
+  expectNoResult(NEUTRAL)
 }
 
 beforeEach(() => {
@@ -156,7 +177,7 @@ describe('CalculatorPage', () => {
     expectNoResult(NO_RESULT)
   })
 
-  it('ignores Enter and neither sends nor stores the inputs', async () => {
+  it('ignores Enter and sends the inputs nowhere', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     const xhrSpy = vi.spyOn(XMLHttpRequest.prototype, 'open')
     const address = window.location.href
@@ -170,9 +191,6 @@ describe('CalculatorPage', () => {
     expect(window.history).toHaveLength(historyLength)
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(xhrSpy).not.toHaveBeenCalled()
-    expect(document.cookie).toBe('')
-    expect(localStorage).toHaveLength(0)
-    expect(sessionStorage).toHaveLength(0)
   })
 })
 
@@ -255,12 +273,101 @@ describe('CalculatorPage rounding choice', () => {
     await userEvent.tab()
     for (const name of ROUNDINGS) expect(option(name)).not.toHaveFocus()
   })
+})
 
-  it('stores nothing in the browser', async () => {
+describe('CalculatorPage remembered inputs', () => {
+  it('shows tip, people and rounding again after reopening, with an empty amount', async () => {
+    await enterAll('50', '12,5', '4')
+    await userEvent.click(option('Auf 10 Cent aufrunden'))
+
+    reopen()
+
+    expectInputs('12,5', '4', 'Auf 10 Cent aufrunden')
+    await enter('amount', '50')
+    expect(results()).toEqual({ 'Pro Person': '14,10 €', Trinkgeld: '6,40 €', Gesamt: '56,40 €' })
+  })
+
+  it('stores nothing on opening or when only the amount changes', async () => {
+    expectInputs('10', '1', 'Genau')
+    expect(localStorage).toHaveLength(0)
+
+    await enter('amount', '50')
+    expect(localStorage).toHaveLength(0)
+  })
+
+  it('puts the amount into no storage, cookie or address', async () => {
+    const address = window.location.href
+
+    await enterAll('7654,32', '12,5', '4')
+    await userEvent.click(option('Auf ganze Euro aufrunden'))
+    await enter('amount', '8765,43')
+
+    expect(localStorage).toHaveLength(1)
+    expect(stored()).toEqual({ tip: '12,5', people: '4', rounding: 'wholeEuro' })
+    expect(sessionStorage).toHaveLength(0)
+    expect(document.cookie).toBe('')
+    expect(window.location.href).toBe(address)
+  })
+
+  it('keeps the last valid value of a field when an invalid one is entered', async () => {
+    await enterAll('50', '12,5', '4')
+
+    await userEvent.clear(input('people'))
+    await userEvent.type(input('people'), '0')
+    await userEvent.clear(input('tip'))
+    await userEvent.paste('150')
+    // Saving a valid change must not touch the two fields that are invalid right now.
+    await userEvent.click(option('Auf 10 Cent aufrunden'))
+    expect(input('people')).toBeInvalid()
+    expect(input('tip')).toBeInvalid()
+
+    reopen()
+
+    expectInputs('12,5', '4', 'Auf 10 Cent aufrunden')
+  })
+
+  it('stores nothing for an invalid input and falls back to the start value', async () => {
+    await enter('people', '0')
+    expect(localStorage).toHaveLength(0)
+
+    reopen()
+
+    expectInputs('10', '1', 'Genau')
+  })
+
+  it.each<[string, object, string, string, Rounding]>([
+    ['tip of a wrong type', { tip: 12.5 }, '10', '4', 'Auf 10 Cent aufrunden'],
+    ['people out of range', { people: '101' }, '12,5', '1', 'Auf 10 Cent aufrunden'],
+    ['unknown rounding', { rounding: 'toString' }, '12,5', '4', 'Genau'],
+    ['additional amount', { amount: '99' }, '12,5', '4', 'Auf 10 Cent aufrunden'],
+  ])('opens without an error with a stored %s', (_case, fields, tip, people, rounding) => {
+    const entry = { tip: '12,5', people: '4', rounding: 'tenCents', ...fields }
+    localStorage.setItem(KEY, JSON.stringify(entry))
+
+    reopen()
+
+    expectInputs(tip, people, rounding)
+  })
+
+  it.each(['{', 'null', '[]', '5'])('opens with the start values at the entry %s', (entry) => {
+    localStorage.setItem(KEY, entry)
+
+    reopen()
+
+    expectInputs('10', '1', 'Genau')
+  })
+
+  it('calculates correctly while the storage throws', async () => {
+    const property = vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError')
+    })
+
+    reopen()
+    expectInputs('10', '1', 'Genau')
+    await enterAll('100', '10', '3')
     await userEvent.click(option('Auf ganze Euro aufrunden'))
 
-    expect(document.cookie).toBe('')
-    expect(localStorage).toHaveLength(0)
-    expect(sessionStorage).toHaveLength(0)
+    expect(property).toHaveBeenCalled()
+    expect(results()).toEqual({ 'Pro Person': '37,00 €', Trinkgeld: '11,00 €', Gesamt: '111,00 €' })
   })
 })
