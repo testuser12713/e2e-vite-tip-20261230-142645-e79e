@@ -1,5 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CalculatorPage } from './CalculatorPage.tsx'
 
@@ -377,6 +378,60 @@ describe('CalculatorPage remembered inputs', () => {
 
     expect(property).toHaveBeenCalled()
     expect(results()).toEqual({ 'Pro Person': '37,00 €', Trinkgeld: '11,00 €', Gesamt: '111,00 €' })
+  })
+})
+
+describe('CalculatorPage on prerendered markup', () => {
+  /** Puts the markup of the build into the document, `use` acts on it before the app starts. */
+  function takeOver(use?: () => void) {
+    cleanup()
+    const container = document.body.appendChild(document.createElement('div'))
+    container.innerHTML = renderToString(<CalculatorPage />)
+    const amount = input('amount')
+    use?.()
+    const logged = vi.spyOn(console, 'error')
+    render(<CalculatorPage />, { container, hydrate: true })
+    expect(logged).not.toHaveBeenCalled()
+    expect(input('amount')).toBe(amount)
+  }
+
+  it('shows the remembered values with an empty amount and logs no error', () => {
+    const entry = JSON.stringify({ tip: '12,5', people: '4', rounding: 'tenCents' })
+    localStorage.setItem(KEY, entry)
+
+    takeOver()
+
+    expectInputs('12,5', '4', 'Auf 10 Cent aufrunden')
+    expect(localStorage.getItem(KEY)).toBe(entry)
+  })
+
+  it('shows the start values on a first visit and stores nothing', () => {
+    takeOver()
+
+    expectInputs('10', '1', 'Genau')
+    expect(localStorage).toHaveLength(0)
+  })
+
+  it('keeps what was entered before the app started', () => {
+    takeOver(() => {
+      ;(input('amount') as HTMLInputElement).value = '100'
+      ;(input('people') as HTMLInputElement).value = '3'
+      ;(option('Auf ganze Euro aufrunden') as HTMLInputElement).checked = true
+    })
+
+    expect(results()).toEqual({ 'Pro Person': '37,00 €', Trinkgeld: '11,00 €', Gesamt: '111,00 €' })
+    expectOnlyChecked('Auf ganze Euro aufrunden')
+    expect(stored()).toEqual({ people: '3', rounding: 'wholeEuro' })
+  })
+
+  it('shows the error of an invalid value entered before the app started', () => {
+    takeOver(() => {
+      ;(input('tip') as HTMLInputElement).value = '150'
+    })
+
+    expect(input('tip')).toBeInvalid()
+    expectNoResult(NO_RESULT)
+    expect(localStorage).toHaveLength(0)
   })
 })
 
