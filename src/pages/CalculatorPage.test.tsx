@@ -42,9 +42,17 @@ async function enterAll(amount: string, tip: string, people: string) {
   await enter('people', people)
 }
 
+function resultStatus() {
+  return within(screen.getByRole('region', { name: 'Ergebnis' })).getByRole('status')
+}
+
+function resetButton() {
+  return screen.getByRole('button', { name: 'Zurücksetzen' })
+}
+
 /** The results by label, with the non-breaking space of the amounts as a plain one. */
 function results() {
-  const status = within(screen.getByRole('status'))
+  const status = within(resultStatus())
   const amounts = status.queryAllByRole('definition')
   return Object.fromEntries(
     status
@@ -54,7 +62,7 @@ function results() {
 }
 
 function expectNoResult(message: string) {
-  const status = screen.getByRole('status')
+  const status = resultStatus()
   expect(status).toHaveTextContent(message)
   expect(status).not.toHaveTextContent(/\d|€|NaN|Infinity/)
 }
@@ -369,5 +377,113 @@ describe('CalculatorPage remembered inputs', () => {
 
     expect(property).toHaveBeenCalled()
     expect(results()).toEqual({ 'Pro Person': '37,00 €', Trinkgeld: '11,00 €', Gesamt: '111,00 €' })
+  })
+})
+
+describe('CalculatorPage reset', () => {
+  const NOTE =
+    'Trinkgeld-Prozent, Personenzahl und Aufrunden-Auswahl werden in diesem Browser gemerkt. „Zurücksetzen“ löscht sie.'
+  const DONE = 'Eingaben zurückgesetzt.'
+
+  it('shows the storage note on first opening and ties it to the button', () => {
+    expect(screen.getByText(NOTE)).toBeVisible()
+    expect(resetButton()).toHaveAttribute('type', 'button')
+    expect(resetButton()).toBeEnabled()
+    expect(resetButton()).toHaveAccessibleDescription(NOTE)
+  })
+
+  it('restores the start values after valid inputs and removes the entry', async () => {
+    await enterAll('50', '12,5', '4')
+    await userEvent.click(option('Auf ganze Euro aufrunden'))
+    expect(stored()).toEqual({ tip: '12,5', people: '4', rounding: 'wholeEuro' })
+    const save = vi.spyOn(Storage.prototype, 'setItem')
+
+    await userEvent.click(resetButton())
+
+    expectInputs('10', '1', 'Genau')
+    expect(resetButton()).toHaveFocus()
+    expect(localStorage).toHaveLength(0)
+    expect(save).not.toHaveBeenCalled()
+
+    reopen()
+
+    expectInputs('10', '1', 'Genau')
+  })
+
+  it('removes every error message after invalid inputs', async () => {
+    await enterAll('50', '12,5', '4')
+    await enterAll('abc', '150', '0')
+    expect(screen.getAllByText(/^Bitte/)).toHaveLength(3)
+
+    await userEvent.click(resetButton())
+
+    expectInputs('10', '1', 'Genau')
+    for (const field of ['amount', 'tip', 'people'] as const) expect(input(field)).toBeValid()
+    expect(localStorage).toHaveLength(0)
+  })
+
+  it('discards restored values', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ tip: '12,5', people: '4', rounding: 'tenCents' }))
+    reopen()
+    expectInputs('12,5', '4', 'Auf 10 Cent aufrunden')
+
+    await userEvent.click(resetButton())
+
+    expectInputs('10', '1', 'Genau')
+    expect(localStorage).toHaveLength(0)
+  })
+
+  it('calculates and remembers again after a reset', async () => {
+    await enterAll('50', '12,5', '4')
+    await userEvent.click(resetButton())
+
+    await enter('amount', '100')
+    expect(results()).toEqual({
+      'Pro Person': '110,00 €',
+      Trinkgeld: '10,00 €',
+      Gesamt: '110,00 €',
+    })
+    await enter('people', '2')
+    expect(stored()).toEqual({ tip: '10', people: '2', rounding: 'exact' })
+  })
+
+  it.each(['{Enter}', ' '])('follows the rounding choice and works with the key "%s"', async (key) => {
+    await enterAll('50', '12,5', '4')
+
+    await userEvent.tab()
+    await userEvent.tab()
+    expect(resetButton()).toHaveFocus()
+    await userEvent.keyboard(key)
+
+    expectInputs('10', '1', 'Genau')
+  })
+
+  it('announces the reset until the next input', async () => {
+    expect(screen.queryByText(DONE)).not.toBeInTheDocument()
+
+    await userEvent.click(resetButton())
+    expect(screen.getByText(DONE)).toHaveRole('status')
+    await enter('amount', '5')
+    expect(screen.queryByText(DONE)).not.toBeInTheDocument()
+
+    await userEvent.click(resetButton())
+    expect(screen.getByText(DONE)).toHaveRole('status')
+    await userEvent.click(option('Auf 10 Cent aufrunden'))
+    expect(screen.queryByText(DONE)).not.toBeInTheDocument()
+  })
+
+  it('restores the start values while the storage throws', async () => {
+    const property = vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError')
+    })
+    reopen()
+    await enterAll('abc', '12,5', '4')
+    await userEvent.click(option('Auf ganze Euro aufrunden'))
+    property.mockClear()
+
+    await userEvent.click(resetButton())
+
+    expect(property).toHaveBeenCalled()
+    expectInputs('10', '1', 'Genau')
   })
 })

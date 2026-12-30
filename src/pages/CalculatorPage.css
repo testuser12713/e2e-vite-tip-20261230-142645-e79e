@@ -193,6 +193,58 @@
   min-width: 0;
 }
 
+/* Reset footer: the gap of the card is the space above its line. */
+.reset-footer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.reset-footer-note {
+  color: var(--color-muted);
+  font-size: var(--size_small);
+}
+
+/* Looks the same as .legal-back-link, the secondary button of the legal pages. */
+.reset-button {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border_input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-weight: var(--label_weight);
+  cursor: pointer;
+  transition:
+    color var(--transition-color),
+    background-color var(--transition-color),
+    border-color var(--transition-color);
+}
+
+.reset-button:hover {
+  background: var(--color-accent_soft);
+}
+
+.reset-button:active {
+  border-color: var(--color-accent_active);
+  background: var(--color-accent_soft);
+  color: var(--color-accent_active);
+}
+
+/* Only for screen readers; out of the flow, so it takes no gap. */
+.reset-footer-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Result panel */
 .result-panel {
   min-height: 260px;

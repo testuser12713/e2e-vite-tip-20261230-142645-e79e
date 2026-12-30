@@ -2,7 +2,11 @@ import { useState, type JSX } from 'react'
 import { calculateTip, type RoundingMode, type TipResult } from '../calculator/calculateTip.ts'
 import { formatEuro } from '../calculator/formatEuro.ts'
 import { parseInputs, type RawInputs } from '../calculator/parseInputs.ts'
-import { loadRememberedInputs, saveRememberedInputs } from '../calculator/rememberedInputs.ts'
+import {
+  clearRememberedInputs,
+  loadRememberedInputs,
+  saveRememberedInputs,
+} from '../calculator/rememberedInputs.ts'
 import './CalculatorPage.css'
 
 type FieldName = keyof RawInputs
@@ -60,6 +64,7 @@ export function CalculatorPage(): JSX.Element {
   })
   const [touched, setTouched] = useState(UNTOUCHED)
   const [rounding, setRounding] = useState(remembered.rounding ?? START_ROUNDING)
+  const [wasReset, setWasReset] = useState(false)
 
   const parsed = parseInputs(values)
   const { amount, tip, people } = parsed
@@ -82,6 +87,7 @@ export function CalculatorPage(): JSX.Element {
     const next = { ...values, [name]: value }
     setValues(next)
     setTouched((current) => ({ ...current, [name]: true }))
+    setWasReset(false)
     // The amount is never remembered, and an invalid value leaves the last valid one in place.
     if (name !== 'amount' && parseInputs(next)[name].valid) {
       saveRememberedInputs({ tip: next.tip, people: next.people, rounding })
@@ -90,7 +96,16 @@ export function CalculatorPage(): JSX.Element {
 
   function handleRoundingChange(mode: RoundingMode) {
     setRounding(mode)
+    setWasReset(false)
     saveRememberedInputs({ tip: values.tip, people: values.people, rounding: mode })
+  }
+
+  function handleReset() {
+    setValues(START_VALUES)
+    setTouched(UNTOUCHED)
+    setRounding(START_ROUNDING)
+    setWasReset(true)
+    clearRememberedInputs()
   }
 
   return (
@@ -115,6 +130,7 @@ export function CalculatorPage(): JSX.Element {
             />
           ))}
           <RoundingChoice value={rounding} onChange={handleRoundingChange} />
+          <ResetFooter wasReset={wasReset} onReset={handleReset} />
         </section>
         <ResultPanel result={result} hasError={FIELDS.some(({ name }) => errorOf(name))} />
       </div>
@@ -213,6 +229,34 @@ function RoundingChoice({ value, onChange }: RoundingChoiceProps): JSX.Element {
         ))}
       </div>
     </fieldset>
+  )
+}
+
+interface ResetFooterProps {
+  wasReset: boolean
+  onReset: () => void
+}
+
+function ResetFooter({ wasReset, onReset }: ResetFooterProps): JSX.Element {
+  return (
+    <div className="reset-footer">
+      <p className="reset-footer-note" id="reset-note">
+        Trinkgeld-Prozent, Personenzahl und Aufrunden-Auswahl werden in diesem Browser gemerkt.
+        „Zurücksetzen“ löscht sie.
+      </p>
+      <button
+        className="reset-button"
+        type="button"
+        aria-describedby="reset-note"
+        onClick={onReset}
+      >
+        Zurücksetzen
+      </button>
+      {/* Stays mounted like the one of the result, so that the change is announced. */}
+      <p className="reset-footer-status" role="status">
+        {wasReset && 'Eingaben zurückgesetzt.'}
+      </p>
+    </div>
   )
 }
 
