@@ -104,7 +104,9 @@ describe('PrivacyPage', () => {
       '„Zurücksetzen“ auf der Rechner-Seite',
       'durch Löschen der Browserdaten',
       /Betrag wird nicht gespeichert/,
-      /bleiben im Browser und werden nicht an den Betreiber übertragen/,
+      /Alle Werte bleiben im Browser, (außer|solange)/,
+      'Zwischenablage',
+      /an den Betreiber (werden auch beim Kopieren keine Werte )?übertragen/,
     ]) {
       expect(text).toHaveTextContent(statement)
     }
@@ -120,6 +122,17 @@ describe('PrivacyPage', () => {
     expect(valueOf(STORAGE, 'Rechtsgrundlage')).toHaveTextContent(
       /§ 165 Abs\. 3 TKG 2021.*Einwilligung ist nicht erforderlich/,
     )
+  })
+
+  it('explains what copying the result does', () => {
+    render(<PrivacyPage />)
+
+    const storage = screen.getByRole('region', { name: STORAGE })
+    expect(storage).toHaveTextContent(
+      /„Ergebnis kopieren“.*Anteil pro Person, das Trinkgeld und den Gesamtbetrag.*Zwischenablage des Geräts/,
+    )
+    expect(storage).toHaveTextContent('liest die Zwischenablage nicht aus')
+    expect(storage).toHaveTextContent('beim Kopieren keine Werte übertragen')
   })
 
   it('still rules out cookies and third-party services', () => {

@@ -143,8 +143,11 @@ function StorageSection(): JSX.Element {
         </div>
       </dl>
       <p>
-        Der eingegebene Betrag wird nicht gespeichert. Alle Werte bleiben im Browser und werden
-        nicht an den Betreiber übertragen. Der Rechner setzt keine Cookies. Dienste Dritter sind
+        Der eingegebene Betrag wird nicht gespeichert. Alle Werte bleiben im Browser, außer jemand
+        löst auf der Rechner-Seite „Ergebnis kopieren“ aus: Dann legt der Rechner den Anteil pro
+        Person, das Trinkgeld und den Gesamtbetrag als Text in die Zwischenablage des Geräts. Er
+        liest die Zwischenablage nicht aus, und an den Betreiber werden auch beim Kopieren keine
+        Werte übertragen. Der Rechner setzt keine Cookies. Dienste Dritter sind
         nicht eingebunden; Schriften und Skripte kommen vom selben Server wie die Website.
       </p>
     </section>
@@ -214,8 +217,8 @@ export function PrivacyPage(): JSX.Element | null {
         Damit Trinkgeld-Prozent, Personenzahl und Aufrunden-Auswahl beim nächsten Besuch wieder
         eingesetzt sind, merkt sich der Rechner diese drei Angaben im Browser, bis sie mit
         „Zurücksetzen“ auf der Rechner-Seite oder durch Löschen der Browserdaten entfernt werden.
-        Der Betrag wird nicht gespeichert. Alle Werte bleiben im Browser und werden nicht an den
-        Betreiber übertragen.
+        Der Betrag wird nicht gespeichert. Alle Werte bleiben im Browser, solange niemand das
+        Ergebnis in die Zwischenablage kopiert, und werden nicht an den Betreiber übertragen.
       </p>
 
       <ControllerSection />
