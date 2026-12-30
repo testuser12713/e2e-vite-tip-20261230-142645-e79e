@@ -1,23 +1,17 @@
 import { useLayoutEffect, useRef, useState, type JSX } from 'react'
 import { calculateTip, type RoundingMode, type TipResult } from '../calculator/calculateTip.ts'
-import { formatEuro } from '../calculator/formatEuro.ts'
 import { parseInputs, type RawInputs } from '../calculator/parseInputs.ts'
 import {
   clearRememberedInputs,
   loadRememberedInputs,
   saveRememberedInputs,
 } from '../calculator/rememberedInputs.ts'
+import { ROUNDING_OPTIONS } from '../calculator/roundingOptions.ts'
+import { NumberField, type FieldName, type FieldSpec } from '../components/NumberField.tsx'
+import { ResetFooter } from '../components/ResetFooter.tsx'
+import { ResultPanel } from '../components/ResultPanel.tsx'
+import { RoundingChoice } from '../components/RoundingChoice.tsx'
 import './CalculatorPage.css'
-
-type FieldName = keyof RawInputs
-
-interface FieldSpec {
-  name: FieldName
-  label: string
-  hint: string
-  unit?: string
-  inputMode: 'decimal' | 'numeric'
-}
 
 const FIELDS: FieldSpec[] = [
   {
@@ -40,12 +34,6 @@ const FIELDS: FieldSpec[] = [
     hint: 'Ganze Zahl von 1 bis 100',
     inputMode: 'numeric',
   },
-]
-
-const ROUNDING_OPTIONS: { mode: RoundingMode; label: string }[] = [
-  { mode: 'exact', label: 'Genau' },
-  { mode: 'tenCents', label: 'Auf 10 Cent aufrunden' },
-  { mode: 'wholeEuro', label: 'Auf ganze Euro aufrunden' },
 ]
 
 const START_VALUES: RawInputs = { amount: '', tip: '10', people: '1' }
@@ -71,9 +59,6 @@ function readEarlyInputs(card: HTMLElement): Partial<Inputs> {
   if (mode && mode !== START_ROUNDING) early.rounding = mode
   return early
 }
-
-/** From this length on (100.000,00 €) an amount may need a smaller size to stay on one line. */
-const LONG_AMOUNT = 12
 
 export function CalculatorPage(): JSX.Element {
   const cardRef = useRef<HTMLElement>(null)
@@ -175,174 +160,5 @@ export function CalculatorPage(): JSX.Element {
         <ResultPanel result={result} hasError={FIELDS.some(({ name }) => errorOf(name))} />
       </div>
     </div>
-  )
-}
-
-interface NumberFieldProps extends FieldSpec {
-  value: string
-  error: string | undefined
-  onChange: (value: string) => void
-}
-
-function NumberField({
-  name,
-  label,
-  hint,
-  unit,
-  inputMode,
-  value,
-  error,
-  onChange,
-}: NumberFieldProps): JSX.Element {
-  const hintId = `${name}-hint`
-  const errorId = `${name}-error`
-
-  return (
-    <div className="number-field">
-      <label className="number-field-label" htmlFor={name}>
-        {label}
-      </label>
-      <p className="number-field-hint" id={hintId}>
-        {hint}
-      </p>
-      <div className="number-field-control">
-        <input
-          className="number-field-input"
-          id={name}
-          type="text"
-          inputMode={inputMode}
-          autoComplete="off"
-          value={value}
-          aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-          aria-invalid={error ? true : undefined}
-          data-unit={unit}
-          onChange={(event) => onChange(event.target.value)}
-        />
-        {unit && (
-          <span className="number-field-unit" aria-hidden="true">
-            {unit}
-          </span>
-        )}
-      </div>
-      {error && (
-        <p className="field-error" id={errorId}>
-          <svg
-            className="field-error-icon"
-            viewBox="0 0 16 16"
-            width="16"
-            height="16"
-            aria-hidden="true"
-          >
-            <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M8 4.25v4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx="8" cy="11.5" r="1" fill="currentColor" />
-          </svg>
-          <span className="field-error-text">{error}</span>
-        </p>
-      )}
-    </div>
-  )
-}
-
-interface RoundingChoiceProps {
-  value: RoundingMode
-  onChange: (mode: RoundingMode) => void
-}
-
-function RoundingChoice({ value, onChange }: RoundingChoiceProps): JSX.Element {
-  return (
-    <fieldset className="rounding-choice">
-      <legend className="rounding-choice-legend">Betrag pro Person</legend>
-      <div className="rounding-choice-options">
-        {ROUNDING_OPTIONS.map(({ mode, label }) => (
-          <label key={mode} className="radio-option">
-            <input
-              className="radio-option-input"
-              type="radio"
-              name="rounding"
-              // Keeps browsers from restoring the choice on a reload; remembering is up to the app.
-              autoComplete="off"
-              value={mode}
-              checked={mode === value}
-              onChange={() => onChange(mode)}
-            />
-            <span className="radio-option-text">{label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
-
-interface ResetFooterProps {
-  wasReset: boolean
-  onReset: () => void
-}
-
-function ResetFooter({ wasReset, onReset }: ResetFooterProps): JSX.Element {
-  return (
-    <div className="reset-footer">
-      <p className="reset-footer-note" id="reset-note">
-        Trinkgeld-Prozent, Personenzahl und Aufrunden-Auswahl werden in diesem Browser gemerkt.
-        „Zurücksetzen“ löscht sie.
-      </p>
-      <button
-        className="reset-button"
-        type="button"
-        aria-describedby="reset-note"
-        onClick={onReset}
-      >
-        Zurücksetzen
-      </button>
-      {/* Stays mounted like the one of the result, so that the change is announced. */}
-      <p className="reset-footer-status" role="status">
-        {wasReset && 'Eingaben zurückgesetzt.'}
-      </p>
-    </div>
-  )
-}
-
-function ResultPanel({ result, hasError }: { result: TipResult; hasError: boolean }): JSX.Element {
-  return (
-    <section className="result-panel" aria-labelledby="result-heading">
-      <h2 id="result-heading">Ergebnis</h2>
-      {/* The live region stays mounted, only its content changes: that is what gets announced. */}
-      <div role="status">
-        {result.valid ? (
-          <ResultList {...result} />
-        ) : hasError ? (
-          <p>Kein Ergebnis: Bitte die markierten Eingaben prüfen.</p>
-        ) : (
-          <p className="result-hint">Betrag eingeben, dann erscheint hier das Ergebnis.</p>
-        )}
-      </div>
-    </section>
-  )
-}
-
-interface ResultListProps {
-  tipCents: number
-  totalCents: number
-  perPersonCents: number
-}
-
-function ResultList({ tipCents, totalCents, perPersonCents }: ResultListProps): JSX.Element {
-  const perPerson = formatEuro(perPersonCents)
-
-  return (
-    <dl>
-      <div className="result-main">
-        <dt>Pro Person</dt>
-        <dd data-long={perPerson.length >= LONG_AMOUNT || undefined}>{perPerson}</dd>
-      </div>
-      <div className="result-row">
-        <dt>Trinkgeld</dt>
-        <dd>{formatEuro(tipCents)}</dd>
-      </div>
-      <div className="result-row">
-        <dt>Gesamt</dt>
-        <dd>{formatEuro(totalCents)}</dd>
-      </div>
-    </dl>
   )
 }
