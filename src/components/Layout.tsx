@@ -1,5 +1,6 @@
 import type { JSX, ReactNode } from 'react'
-import { ROUTES, useRoute, type RouteId } from '../routes.ts'
+import { useRoute, type RouteId } from '../routes.ts'
+import { RouteLink } from './RouteLink.tsx'
 
 const FOOTER_LINKS: { route: RouteId; label: string }[] = [
   { route: 'imprint', label: 'Impressum' },
@@ -21,13 +22,13 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
           <ul className="layout-footer-links">
             {FOOTER_LINKS.map(({ route, label }) => (
               <li key={route}>
-                <a
+                <RouteLink
                   className="layout-footer-link"
-                  href={ROUTES[route].hash}
+                  route={route}
                   aria-current={route === currentRoute ? 'page' : undefined}
                 >
                   {label}
-                </a>
+                </RouteLink>
               </li>
             ))}
           </ul>

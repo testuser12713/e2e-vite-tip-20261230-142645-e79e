@@ -36,7 +36,7 @@ npm run build
 
 Der Befehl prüft zuerst die Typen und schreibt dann die fertigen Dateien nach `dist`. Diesen Ordner kann jeder Webserver für statische Dateien ausliefern, und zwar im Wurzelverzeichnis der Domain, weil die Pfade mit `/` beginnen.
 
-Für die direkten Adressen `/impressum` und `/datenschutz` braucht der Webserver eine Regel, weil es in `dist` keine Dateien unter diesen Pfaden gibt: Beide muss er, mit und ohne Schrägstrich am Ende, mit dem Inhalt von `dist/index.html` beantworten. Die Adresse muss dabei unverändert bleiben, denn an ihr erkennt die App, welche Seite sie zeigen soll. Einzurichten ist also ein internes Umschreiben (Rewrite) und keine Weiterleitung auf eine andere Adresse. Die Adressen mit `#` funktionieren auch ohne diese Regel.
+Für die direkten Adressen `/impressum` und `/datenschutz` braucht der Webserver eine Regel, weil es in `dist` keine Dateien unter diesen Pfaden gibt: Jeden Pfad, zu dem er keine Datei findet, muss er mit dem Inhalt von `dist/index.html` beantworten. Fehlt die Regel, funktionieren zwar die Links innerhalb der App, beim direkten Öffnen und beim Neuladen einer solchen Adresse meldet der Webserver aber einen Fehler. Die Adresse muss dabei unverändert bleiben, denn an ihr erkennt die App, welche Seite sie zeigen soll. Einzurichten ist also ein internes Umschreiben (Rewrite) und keine Weiterleitung auf eine andere Adresse.
 
 Zum Ansehen des Builds auf dem eigenen Rechner genügt `npx vite preview`. Ein Doppelklick auf `dist/index.html` zeigt eine leere Seite, da Browser JavaScript-Module nicht über `file://` laden.
 
@@ -68,11 +68,13 @@ Gerundet wird kaufmännisch auf ganze Cent. Zuerst wird das Trinkgeld gerundet u
 
 Impressum und Datenschutzerklärung sind in der Fußzeile jeder Seite verlinkt.
 
-| Seite | Adresse mit `#` | Direkte Adresse |
-| --- | --- | --- |
-| Rechner | `#/` | `/` |
-| Impressum | `#/impressum` | `/impressum` |
-| Datenschutzerklärung | `#/datenschutz` | `/datenschutz` |
+| Seite | Adresse |
+| --- | --- |
+| Rechner | `/` |
+| Impressum | `/impressum` |
+| Datenschutzerklärung | `/datenschutz` |
+
+Impressum und Datenschutzerklärung öffnen sich auch mit einem Schrägstrich am Ende. Bei einer unbekannten Adresse zeigt die App den Rechner unter `/`.
 
 ## Funktionen
 
