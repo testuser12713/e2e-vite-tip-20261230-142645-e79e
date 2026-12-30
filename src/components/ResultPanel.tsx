@@ -1,6 +1,7 @@
 import type { JSX } from 'react'
 import type { TipResult } from '../calculator/calculateTip.ts'
 import { formatEuro } from '../calculator/formatEuro.ts'
+import { CopyResult } from './CopyResult.tsx'
 
 /** From this length on (100.000,00 €) an amount may need a smaller size to stay on one line. */
 const LONG_AMOUNT = 12
@@ -24,6 +25,8 @@ export function ResultPanel({ result, hasError }: ResultPanelProps): JSX.Element
           <p className="result-hint">Betrag eingeben, dann erscheint hier das Ergebnis.</p>
         )}
       </div>
+      {/* Outside the status, so that copying does not read the result aloud again. */}
+      <CopyResult result={result} />
     </section>
   )
 }

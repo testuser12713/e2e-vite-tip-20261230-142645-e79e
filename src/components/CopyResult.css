@@ -1,0 +1,51 @@
+/* Copy area at the end of the result panel */
+.copy-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* Without a result only the empty live region is left, which takes no space. */
+.copy-result[data-empty] {
+  margin-top: 0;
+}
+
+.copy-button {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-result_muted);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-result_fg);
+  font-weight: var(--label_weight);
+  cursor: pointer;
+  transition: background-color var(--transition-color);
+}
+
+.copy-button:hover {
+  background: var(--color-result_line);
+}
+
+.copy-button:active {
+  background: var(--color-accent_active);
+}
+
+/* The general focus color would not be visible on the dark panel. */
+.copy-button:focus-visible {
+  outline-color: var(--color-result_fg);
+}
+
+.copy-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-result_fg);
+  font-size: var(--size_small);
+  font-weight: var(--label_weight);
+}
+
+.copy-status-icon {
+  flex: none;
+}
