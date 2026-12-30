@@ -1,6 +1,6 @@
 # Trinkgeld-Rechner
 
-Der Trinkgeld-Rechner ist eine kleine Web-App für alle, die im Lokal eine Rechnung teilen: Aus Betrag, Trinkgeld in Prozent und Anzahl der Personen berechnet er das Trinkgeld, den Gesamtbetrag und den Anteil pro Person. Gerechnet wird im Browser bei jeder Eingabe neu, die Werte werden weder gespeichert noch übertragen.
+Der Trinkgeld-Rechner ist eine kleine Web-App für alle, die im Lokal eine Rechnung teilen: Aus Betrag, Trinkgeld in Prozent und Anzahl der Personen berechnet er das Trinkgeld, den Gesamtbetrag und den Anteil pro Person. Gerechnet wird im Browser bei jeder Eingabe neu, die Werte werden nicht übertragen.
 
 ## Technik
 
@@ -64,7 +64,7 @@ Einen Knopf zum Berechnen gibt es nicht: Sobald alle drei Felder gültig sind, s
 
 Als Dezimaltrennzeichen gelten Komma und Punkt, `19,99` und `19.99` ergeben also dasselbe. Ist ein Feld nach dem Tippen leer oder ungültig, erscheint darunter eine Fehlermeldung mit dem erlaubten Bereich, und bis zur Korrektur zeigt die Seite kein Ergebnis.
 
-Unter den Feldern steht die Auswahl „Betrag pro Person“. Sie legt fest, wie der Anteil gerundet wird, und lässt sich jederzeit umstellen, ohne dass sich die Eingaben ändern. Beim Öffnen der Seite ist immer „Genau“ gewählt, weil die Auswahl nicht gespeichert wird.
+Unter den Feldern steht die Auswahl „Betrag pro Person“. Sie legt fest, wie der Anteil gerundet wird, und lässt sich jederzeit umstellen, ohne dass sich die Eingaben ändern. Beim ersten Öffnen der Seite ist „Genau“ gewählt.
 
 Bei „Genau“ wird kaufmännisch auf ganze Cent gerundet. Zuerst wird das Trinkgeld gerundet und zum Betrag addiert, dann wird dieser Gesamtbetrag geteilt und der Anteil pro Person gerundet. Bei 19,99 € mit 15 % für 2 Personen sind das 3,00 € Trinkgeld, 22,99 € gesamt und 11,50 € pro Person. Die gerundeten Anteile können zusammen um einige Cent vom Gesamtbetrag abweichen: 110,00 € auf 3 Personen ergeben je 36,67 €, zusammen 110,01 €.
 
@@ -75,6 +75,10 @@ Bei „Genau“ wird kaufmännisch auf ganze Cent gerundet. Zuerst wird das Trin
 | Genau | 36,67 € | 10,00 € | 110,00 € |
 | Auf 10 Cent aufrunden | 36,70 € | 10,10 € | 110,10 € |
 | Auf ganze Euro aufrunden | 37,00 € | 11,00 € | 111,00 € |
+
+Trinkgeld-Prozent, Personenzahl und Aufrunden-Auswahl merkt sich der Browser nach jeder gültigen Änderung im localStorage unter `trinkgeld-rechner`, damit sie beim nächsten Öffnen wieder dastehen. Der Betrag wird nicht gespeichert, das Feld ist nach dem Neuladen also leer. Blockiert der Browser den Speicher, rechnet die Seite trotzdem und beginnt jedes Mal mit den Startwerten.
+
+Der Knopf „Zurücksetzen“ unter der Auswahl löscht die gemerkten Angaben sofort und ohne Rückfrage. Er leert den Betrag, setzt Trinkgeld auf 10, Personen auf 1 und die Auswahl auf „Genau“ und entfernt alle Fehlermeldungen.
 
 Impressum und Datenschutzerklärung sind in der Fußzeile jeder Seite verlinkt.
 
@@ -93,4 +97,4 @@ Impressum und Datenschutzerklärung öffnen sich auch mit einem Schrägstrich am
 - Fehlermeldung direkt am betroffenen Feld
 - Bedienung per Tastatur, vom Smartphone bis zum großen Bildschirm
 - Impressum und Datenschutzerklärung
-- keine Cookies, keine Speicherung im Browser, keine Verbindung zu anderen Servern
+- keine Cookies, keine Verbindung zu anderen Servern
