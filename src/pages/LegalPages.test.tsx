@@ -33,7 +33,7 @@ describe.each([
   it.each(['Trinkgeld-Rechner', 'Zum Rechner'])('leads back to the calculator by "%s"', (name) => {
     render(<Page />)
 
-    expect(screen.getByRole('link', { name })).toHaveAttribute('href', ROUTES.calculator.hash)
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', ROUTES.calculator.path)
   })
 })
 

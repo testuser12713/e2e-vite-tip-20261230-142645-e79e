@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import { ROUTES } from '../routes.ts'
+import { RouteLink } from '../components/RouteLink.tsx'
 import './LegalPage.css'
 
 /** Stands in for a mandatory value the operator has not supplied. */
@@ -15,9 +15,9 @@ export function ImprintPage(): JSX.Element | null {
   return (
     <div className="legal-page">
       <header className="legal-header">
-        <a className="legal-home-link" href={ROUTES.calculator.hash}>
+        <RouteLink className="legal-home-link" route="calculator">
           Trinkgeld-Rechner
-        </a>
+        </RouteLink>
       </header>
 
       <h1>Impressum</h1>
@@ -83,9 +83,9 @@ export function ImprintPage(): JSX.Element | null {
       </section>
 
       <p className="legal-back">
-        <a className="legal-back-link" href={ROUTES.calculator.hash}>
+        <RouteLink className="legal-back-link" route="calculator">
           Zum Rechner
-        </a>
+        </RouteLink>
       </p>
     </div>
   )
