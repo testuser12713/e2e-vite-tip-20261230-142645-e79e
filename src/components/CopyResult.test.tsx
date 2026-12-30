@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TipResult } from '../calculator/calculateTip.ts'
 import { CalculatorPage } from '../pages/CalculatorPage.tsx'
 import { CopyResult } from './CopyResult.tsx'
+import { ResultPanel } from './ResultPanel.tsx'
 
 const RESULT: TipResult = { valid: true, tipCents: 500, totalCents: 5500, perPersonCents: 2750 }
 const OTHER: TipResult = { valid: true, tipCents: 1000, totalCents: 6000, perPersonCents: 3000 }
@@ -28,6 +29,16 @@ function liveRegion() {
   const region = document.querySelector('[aria-live]')
   if (!(region instanceof HTMLElement)) throw new Error('There is no live region')
   return region
+}
+
+/** The status of the result panel that holds the amounts. */
+function resultStatus() {
+  const panel = screen.getByRole('region', { name: 'Ergebnis' })
+  const [status, ...others] = within(panel)
+    .getAllByRole('status')
+    .filter((candidate) => within(candidate).queryByText('Pro Person'))
+  if (!status || others.length > 0) throw new Error('There is not exactly one result status')
+  return status
 }
 
 /** Clicks and lets a settled write take effect. */
@@ -192,6 +203,26 @@ describe('CopyResult', () => {
   })
 })
 
+describe('CopyResult in the result panel', () => {
+  it('announces the feedback in a status of its own, there and empty before a click', async () => {
+    render(<ResultPanel result={RESULT} hasError={false} />)
+    const panel = screen.getByRole('region', { name: 'Ergebnis' })
+    const result = resultStatus()
+    const resultText = result.textContent
+    const feedback = liveRegion()
+
+    expect(feedback).toHaveRole('status')
+    expect(within(panel).getAllByRole('status')).toEqual([result, feedback])
+    expect(result).not.toContainElement(feedback)
+    expect(feedback).toBeEmptyDOMElement()
+
+    await copy()
+    expect(liveRegion()).toBe(feedback)
+    expect(feedback).toHaveTextContent(COPIED)
+    expect(result.textContent).toBe(resultText)
+  })
+})
+
 describe('CopyResult on the calculator page', () => {
   function change(label: string, value: string) {
     fireEvent.change(screen.getByRole('textbox', { name: label }), { target: { value } })
@@ -224,7 +255,7 @@ describe('CopyResult on the calculator page', () => {
     await copy()
 
     const panel = screen.getByRole('region', { name: 'Ergebnis' })
-    const status = within(panel).getByRole('status')
+    const status = resultStatus()
     expect(panel).toContainElement(liveRegion())
     expect(status).not.toContainElement(liveRegion())
     expect(status).not.toContainElement(button())

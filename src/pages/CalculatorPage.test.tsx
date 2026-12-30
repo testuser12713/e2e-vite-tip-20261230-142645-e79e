@@ -43,8 +43,13 @@ async function enterAll(amount: string, tip: string, people: string) {
   await enter('people', people)
 }
 
+/** The result's own status, not the one next to it for the copy feedback. */
 function resultStatus() {
-  return within(screen.getByRole('region', { name: 'Ergebnis' })).getByRole('status')
+  const [status, ...others] = within(screen.getByRole('region', { name: 'Ergebnis' }))
+    .getAllByRole('status')
+    .filter((candidate) => !candidate.matches('.copy-status'))
+  if (!status || others.length > 0) throw new Error('There is not exactly one result status')
+  return status
 }
 
 function resetButton() {
