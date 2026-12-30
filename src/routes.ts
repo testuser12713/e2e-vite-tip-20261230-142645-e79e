@@ -20,11 +20,17 @@ function subscribeToHash(onChange: () => void): () => void {
   return () => window.removeEventListener('hashchange', onChange)
 }
 
-function currentRoute(): RouteId {
-  return routeFromHash(window.location.hash)
+/** Each page also opens at its hash without the `#`: `/impressum` or `/impressum/`. */
+function routeFromPath(path: string): RouteId {
+  return routeFromHash(`#${path.replace(/\/$/, '')}`)
 }
 
-/** The route of the current address; re-renders the caller on `hashchange`. */
+function currentRoute(): RouteId {
+  const { hash, pathname } = window.location
+  return hash ? routeFromHash(hash) : routeFromPath(pathname)
+}
+
+/** The route of the current address, where a hash outranks the path; re-renders the caller on `hashchange`. */
 export function useRoute(): RouteId {
   return useSyncExternalStore(subscribeToHash, currentRoute)
 }
