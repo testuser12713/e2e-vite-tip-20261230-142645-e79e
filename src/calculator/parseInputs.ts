@@ -15,7 +15,7 @@ const MESSAGES: Record<keyof RawInputs, string> = {
   amount:
     'Bitte einen Betrag über 0 bis 1.000.000 € eingeben, ohne Tausenderpunkte und mit höchstens zwei Nachkommastellen, z. B. 19,99.',
   tip: 'Bitte einen Wert von 0 bis 100 % eingeben, mit höchstens zwei Nachkommastellen, z. B. 12,5.',
-  people: 'Bitte eine ganze Zahl von 1 bis 100 eingeben.',
+  people: `Bitte eine ganze Zahl von ${LIMITS.people.min} bis ${LIMITS.people.max} eingeben.`,
 }
 
 /**

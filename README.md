@@ -71,7 +71,7 @@ Einen Knopf zum Berechnen gibt es nicht: Sobald alle drei Felder gültig sind, s
 | --- | --- | --- |
 | Betrag in Euro | leer | über 0 bis 1.000.000, höchstens zwei Nachkommastellen, ohne Tausenderpunkte |
 | Trinkgeld in Prozent | 10 | 0 bis 100, höchstens zwei Nachkommastellen |
-| Anzahl Personen | 1 | ganze Zahl von 1 bis 100 |
+| Anzahl Personen | 1 | ganze Zahl von 1 bis 500 |
 
 Als Dezimaltrennzeichen gelten Komma und Punkt, `19,99` und `19.99` ergeben also dasselbe. Ist ein Feld nach dem Tippen leer oder ungültig, erscheint darunter eine Fehlermeldung mit dem erlaubten Bereich, und bis zur Korrektur zeigt die Seite kein Ergebnis.
 

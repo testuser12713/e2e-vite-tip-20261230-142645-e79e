@@ -45,6 +45,12 @@ describe('rememberedInputs', () => {
     expect(loadRememberedInputs()).toEqual({ rounding })
   })
 
+  it.each(['250', '500'])('remembers %s people', (people) => {
+    saveRememberedInputs({ people })
+
+    expect(loadRememberedInputs()).toEqual({ people })
+  })
+
   it('merges the given fields over the remembered ones', () => {
     saveRememberedInputs(ALL)
     saveRememberedInputs({ people: '2' })
@@ -68,7 +74,8 @@ describe('rememberedInputs', () => {
     ['tip', 'abc'],
     ['people', 4],
     ['people', '0'],
-    ['people', '101'],
+    ['people', '501'],
+    ['people', 'abc'],
     ['people', '2,5'],
     ['rounding', 'fiveCents'],
     ['rounding', 'toString'],

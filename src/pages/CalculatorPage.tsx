@@ -31,7 +31,7 @@ const FIELDS: FieldSpec[] = [
   {
     name: 'people',
     label: 'Anzahl Personen',
-    hint: 'Ganze Zahl von 1 bis 100',
+    hint: 'Ganze Zahl von 1 bis 500',
     inputMode: 'numeric',
   },
 ]

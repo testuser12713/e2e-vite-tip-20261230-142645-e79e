@@ -19,6 +19,10 @@ describe('calculateTip', () => {
     expect(calculate(5000, 1000, 4)).toEqual(result(500, 5500, 1375))
   })
 
+  it('splits 100 euros with a tip of 10 percent between 500 people', () => {
+    expect(calculate(10000, 1000, 500)).toEqual(result(1000, 11000, 22))
+  })
+
   it.each([
     ['tip and share up', 1999, 1500, 2, result(300, 2299, 1150)],
     ['the share down', 10000, 1000, 3, result(1000, 11000, 3667)],
@@ -42,9 +46,9 @@ describe('calculateTip', () => {
 
   it('accepts the limits of every range', () => {
     expect(calculate(1, 0, 1)).toEqual(result(0, 1, 1))
-    expect(calculate(1, 0, 100)).toEqual(result(0, 1, 0))
+    expect(calculate(1, 0, 500)).toEqual(result(0, 1, 0))
     expect(calculate(100_000_000, 10_000, 1)).toEqual(result(100_000_000, 200_000_000, 200_000_000))
-    expect(calculate(100_000_000, 10_000, 100)).toEqual(result(100_000_000, 200_000_000, 2_000_000))
+    expect(calculate(100_000_000, 10_000, 500)).toEqual(result(100_000_000, 200_000_000, 400_000))
   })
 
   it.each([
@@ -56,7 +60,7 @@ describe('calculateTip', () => {
     ['a tip above 100 percent', 5000, 10_001, 1],
     ['0 people', 5000, 1000, 0],
     ['half a person', 5000, 1000, 2.5],
-    ['101 people', 5000, 1000, 101],
+    ['501 people', 5000, 1000, 501],
     ['NaN', Number.NaN, 1000, 1],
     ['Infinity', 5000, Number.POSITIVE_INFINITY, 1],
   ])('rejects %s', (_case, amountCents, tipHundredths, people) => {
@@ -94,13 +98,13 @@ describe('calculateTip with a rounded share', () => {
   })
 
   it('stays exact at the limits of every range', () => {
-    expect(calculate(1, 0, 100, 'tenCents')).toEqual(result(999, 1000, 10))
-    expect(calculate(1, 0, 100, 'wholeEuro')).toEqual(result(9999, 10_000, 100))
+    expect(calculate(1, 0, 500, 'tenCents')).toEqual(result(4999, 5000, 10))
+    expect(calculate(1, 0, 500, 'wholeEuro')).toEqual(result(49_999, 50_000, 100))
     expect(calculate(100_000_000, 10_000, 1, 'wholeEuro')).toEqual(
       result(100_000_000, 200_000_000, 200_000_000),
     )
-    expect(calculate(99_999_999, 10_000, 100, 'wholeEuro')).toEqual(
-      result(100_000_001, 200_000_000, 2_000_000),
+    expect(calculate(99_999_999, 10_000, 500, 'wholeEuro')).toEqual(
+      result(100_000_001, 200_000_000, 400_000),
     )
   })
 
