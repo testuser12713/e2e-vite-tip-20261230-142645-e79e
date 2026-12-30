@@ -1,0 +1,114 @@
+/* Shared by the imprint and the privacy policy. */
+.legal-page {
+  max-width: var(--width-legal);
+  margin: 0 auto;
+}
+
+.legal-header {
+  margin-bottom: var(--space-5);
+}
+
+.legal-home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-fg);
+  font-family: var(--heading_font);
+  font-size: var(--size_h2);
+  font-weight: var(--heading_weight);
+  text-decoration: none;
+}
+
+.legal-home-link:hover,
+.legal-home-link:active {
+  color: var(--color-fg);
+  text-decoration: underline;
+}
+
+/* "Datenschutzerklärung" is one long word: hyphenate it before it breaks anywhere. */
+.legal-page h1 {
+  hyphens: auto;
+}
+
+.legal-summary {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-accent_soft);
+}
+
+.legal-section {
+  margin-top: var(--space-5);
+}
+
+.legal-section > * + * {
+  margin-top: var(--space-2);
+}
+
+.legal-details {
+  display: grid;
+  row-gap: var(--space-2);
+}
+
+.legal-details dt {
+  color: var(--color-muted);
+  font-size: var(--size_small);
+  font-weight: var(--label_weight);
+}
+
+.legal-details dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.legal-pending {
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--space-0) var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-pending_bg);
+  color: var(--color-pending_fg);
+  font-size: var(--size_small);
+  font-weight: var(--label_weight);
+}
+
+.legal-back {
+  margin-top: var(--space-5);
+}
+
+.legal-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border_input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-weight: var(--label_weight);
+  text-decoration: none;
+  transition:
+    color var(--transition-color),
+    background-color var(--transition-color),
+    border-color var(--transition-color);
+}
+
+.legal-back-link:hover {
+  background: var(--color-accent_soft);
+  color: var(--color-accent);
+}
+
+.legal-back-link:active {
+  border-color: var(--color-accent_active);
+  background: var(--color-accent_soft);
+  color: var(--color-accent_active);
+}
+
+@media (min-width: 768px) {
+  .legal-details > div {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: baseline;
+  }
+}

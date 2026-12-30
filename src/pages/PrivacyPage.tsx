@@ -1,5 +1,200 @@
 import type { JSX } from 'react'
+import { ROUTES } from '../routes.ts'
+import './LegalPage.css'
+
+/** Stands in for a mandatory value the operator has not supplied. */
+function PendingMarker(): JSX.Element {
+  return <span className="legal-pending">vom Betreiber noch zu liefern</span>
+}
+
+function ControllerSection(): JSX.Element {
+  return (
+    <section className="legal-section" aria-labelledby="privacy-controller">
+      <h2 id="privacy-controller">Verantwortlicher</h2>
+      <p>Für die Verarbeitung personenbezogener Daten auf dieser Website ist verantwortlich:</p>
+      <dl className="legal-details">
+        <div>
+          <dt>Name oder Firma</dt>
+          <dd>
+            <PendingMarker />
+          </dd>
+        </div>
+        <div>
+          <dt>Anschrift</dt>
+          <dd>
+            <PendingMarker />
+          </dd>
+        </div>
+        <div>
+          <dt>E-Mail</dt>
+          <dd>
+            <PendingMarker />
+          </dd>
+        </div>
+        <div>
+          <dt>Telefon</dt>
+          <dd>
+            <PendingMarker />
+          </dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
+
+function HostingSection(): JSX.Element {
+  return (
+    <section className="legal-section" aria-labelledby="privacy-hosting">
+      <h2 id="privacy-hosting">Hosting und Server-Logs</h2>
+      <p>
+        Beim Öffnen der Website lädt der Browser ihre Dateien von einem Webserver, der diese
+        Zugriffe in Server-Logs protokolliert.
+      </p>
+      <dl className="legal-details">
+        <div>
+          <dt>Verarbeitete Daten</dt>
+          <dd>
+            IP-Adresse, Datum und Uhrzeit des Zugriffs, abgerufene Datei, Statuscode und
+            übertragene Datenmenge sowie die vom Browser mitgesendeten Angaben zu Browser,
+            Betriebssystem und zuvor besuchter Seite
+          </dd>
+        </div>
+        <div>
+          <dt>Zweck</dt>
+          <dd>
+            Auslieferung der Website, Erkennen und Beheben von Störungen, Abwehr von Angriffen
+          </dd>
+        </div>
+        <div>
+          <dt>Rechtsgrundlage</dt>
+          <dd>
+            Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse des Betreibers liegt darin, die
+            Website sicher und zuverlässig auszuliefern
+          </dd>
+        </div>
+        <div>
+          <dt>Speicherdauer</dt>
+          <dd>
+            <PendingMarker />
+          </dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
+
+function RecipientsSection(): JSX.Element {
+  return (
+    <section className="legal-section" aria-labelledby="privacy-recipients">
+      <h2 id="privacy-recipients">Empfänger und Drittländer</h2>
+      <p>Die Daten aus den Server-Logs erhält der Anbieter, bei dem die Website gehostet wird.</p>
+      <dl className="legal-details">
+        <div>
+          <dt>Hosting-Anbieter</dt>
+          <dd>
+            <PendingMarker />
+          </dd>
+        </div>
+        <div>
+          <dt>Übermittlung in Drittländer</dt>
+          <dd>
+            <PendingMarker />
+          </dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
+
+function StorageSection(): JSX.Element {
+  return (
+    <section className="legal-section" aria-labelledby="privacy-storage">
+      <h2 id="privacy-storage">Cookies und Speicher im Browser</h2>
+      <p>
+        Der Rechner setzt keine Cookies und legt auch sonst nichts auf dem Gerät ab. Dienste
+        Dritter sind nicht eingebunden; Schriften und Skripte kommen vom selben Server wie die
+        Website.
+      </p>
+    </section>
+  )
+}
+
+function RightsSection(): JSX.Element {
+  return (
+    <section className="legal-section" aria-labelledby="privacy-rights">
+      <h2 id="privacy-rights">Rechte und Beschwerde</h2>
+      <p>
+        Betroffene Personen haben gegenüber dem Verantwortlichen nach der DSGVO, soweit deren
+        Voraussetzungen erfüllt sind, das Recht auf:
+      </p>
+      <ul>
+        <li>Auskunft über die eigenen Daten (Art. 15)</li>
+        <li>Berichtigung unrichtiger Daten (Art. 16)</li>
+        <li>Löschung (Art. 17)</li>
+        <li>Einschränkung der Verarbeitung (Art. 18)</li>
+        <li>Datenübertragbarkeit (Art. 20)</li>
+        <li>
+          Widerspruch gegen eine Verarbeitung, die auf einem berechtigten Interesse beruht, aus
+          Gründen der eigenen besonderen Situation (Art. 21)
+        </li>
+      </ul>
+      <p>
+        Wer der Ansicht ist, dass die Verarbeitung gegen das Datenschutzrecht verstößt, kann sich
+        bei der österreichischen Aufsichtsbehörde beschweren:
+      </p>
+      <dl className="legal-details">
+        <div>
+          <dt>Aufsichtsbehörde</dt>
+          <dd>Österreichische Datenschutzbehörde</dd>
+        </div>
+        <div>
+          <dt>Anschrift</dt>
+          <dd>Barichgasse 40–42, 1030 Wien</dd>
+        </div>
+        <div>
+          <dt>E-Mail</dt>
+          <dd>
+            <a href="mailto:dsb@dsb.gv.at">dsb@dsb.gv.at</a>
+          </dd>
+        </div>
+        <div>
+          <dt>Website</dt>
+          <dd>
+            <a href="https://www.dsb.gv.at">www.dsb.gv.at</a>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
 
 export function PrivacyPage(): JSX.Element | null {
-  return null
+  return (
+    <div className="legal-page">
+      <header className="legal-header">
+        <a className="legal-home-link" href={ROUTES.calculator.hash}>
+          Trinkgeld-Rechner
+        </a>
+      </header>
+
+      <h1>Datenschutzerklärung</h1>
+      <p className="legal-summary">
+        Betrag, Trinkgeld und Personenzahl bleiben im Browser: Der Rechner verarbeitet sie nur dort,
+        um das Ergebnis anzuzeigen. Sie werden weder gespeichert noch übertragen, der Betreiber
+        erhält sie also nicht.
+      </p>
+
+      <ControllerSection />
+      <HostingSection />
+      <RecipientsSection />
+      <StorageSection />
+      <RightsSection />
+
+      <p className="legal-back">
+        <a className="legal-back-link" href={ROUTES.calculator.hash}>
+          Zum Rechner
+        </a>
+      </p>
+    </div>
+  )
 }
